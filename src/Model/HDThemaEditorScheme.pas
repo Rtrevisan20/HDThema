@@ -70,7 +70,8 @@ implementation
     4668213   #353B47  sync edit (fundo)
     7818037   #354B77  sync edit (realce)
     12378367  #FFE0BC  tags XML (bold)
-    4538687   #3F4145  bordas suaves
+    4538687   #3F4145  margem direita e linhas divisórias
+    6644578   #626365  linhas de recolher o código (entre a margem e o número da linha)
     6600168   #E8B564  diff: adicionada
     5796067   #E37058  diff: removida
     10599544  #78BCA1  diff: movida
@@ -92,9 +93,9 @@ const
   '          <ahaLineNumber Background="3288877" Foreground="8750469"/>',
   '          <ahaGutter Background="3288877"/>',
   '          <ahaGutterSeparator Background="3288877" Foreground="8750469"/>',
-  '          <ahaCodeFoldingTree Background="3288877" Foreground="16776954"/>',
+  '          <ahaCodeFoldingTree Background="3288877" Foreground="6644578"/>',
   '          <ahaOverviewGutter Foreground="8750469" Background="3288877" FrameColor="4538687"/>',
-  '          <ahaRightMargin Foreground="clSilver" Background="1840393"/>',
+  '          <ahaRightMargin Foreground="4538687" Background="1840393"/>',
   '          <ahaLineHighlight Background="1840393" ForePriority="500" BackPriority="500" FramePriority="500"/>',
   '          <ahaModifiedLine Background="3288877" Foreground="clLime" FrameColor="clYellow"/>',
   '          <ahaHighlightAll Background="4877130" Foreground="clWhite" ForePriority="4000" BackPriority="4000" FramePriority="4000"/>',
