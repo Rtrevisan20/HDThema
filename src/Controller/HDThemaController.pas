@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Controls, Graphics, Forms, Dialogs, SrcEditorIntf,
   IDECommands, IDEDialogs, LazIDEIntf,
   HDThemaModel, HDThemaDarkColors, HDThemaOptions, HDThemaEditorScheme,
-  HDThemaFonts, uMetaDarkStyle, uDarkStyleParams;
+  HDThemaFonts, HDThemaControls, uMetaDarkStyle, uDarkStyleParams;
 
 type
   THDThemaController = class
@@ -309,6 +309,9 @@ begin
   if THDThemaControlHack(AControl).Font.Color = clBlue then
     THDThemaControlHack(AControl).Font.Color :=
       FModel.GetCurrentPalette.LinkColor;
+  // Borda do combobox e seleção das listas (inclusive das páginas criadas
+  // depois de o formulário já estar aberto)
+  FixHDThemaControl(AControl);
   if AControl is TWinControl then
   begin
     WinCtrl := TWinControl(AControl);

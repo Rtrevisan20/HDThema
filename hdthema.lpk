@@ -59,6 +59,21 @@
         <AddToUsesPkgSection Value="False"/>
         <UnitName Value="HDThemaOptionsFrame"/>
       </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaIDEColors.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaIDEColors"/>
+      </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaControls.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaControls"/>
+      </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaHelpStyle.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaHelpStyle"/>
+      </Item>
     </Files>
     <RequiredPkgs>
       <Item>

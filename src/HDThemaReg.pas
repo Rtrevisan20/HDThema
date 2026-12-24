@@ -15,7 +15,7 @@ uses
   Classes, SysUtils,
   IDEOptionsIntf, IDEOptEditorIntf, LazIDEIntf,
   HDThemaModel, HDThemaOptions, HDThemaController, HDThemaOptionsFrame,
-  HDThemaEditorScheme, HDThemaFonts;
+  HDThemaEditorScheme, HDThemaFonts, HDThemaIDEColors, HDThemaHelpStyle;
 
 var
   HDThemaOptionsID: Integer = 1000;
@@ -43,6 +43,8 @@ begin
   // Light -> esquema anterior ao HDThema
   // (grava a seleção em editoroptions.xml; a IDE aplica no próximo boot)
   HDThemaCtrl.ApplyEditorScheme(HDThemaOpt.ThemeMode);
+  // Cores que a IDE guarda nas opções dela (Mensagens, Inspetor de Objetos)
+  ApplyHDThemaIDEColors(HDThemaOpt.ThemeMode = ttDark);
   // Aplica o tema no nível do widgetset — o mesmo momento em que o
   // MetaDarkStyle aplica na IDE (as janelas ainda não existem, e é
   // exatamente isso que os hooks precisam). Pinta TUDO: menus,
@@ -55,6 +57,9 @@ begin
   HDThemaOptionsID := RegisterIDEOptionsEditor(GroupEnvironment,
                                                THDThemaOptionsFrame,
                                                HDThemaOptionsID)^.Index;
+  // Dicas em HTML sem o fundo amarelo
+  if HDThemaCtrl.Model.CurrentTheme = ttDark then
+    InstallHDThemaHelpStyle;
 end;
 
 initialization
