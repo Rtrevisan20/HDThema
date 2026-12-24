@@ -40,39 +40,41 @@ procedure DeleteHDThemaEditorScheme;
 
 implementation
 
-const
-  // Paleta HardDev (TColor decimal, BGR — mesma codificação do .reg do Delphi)
-  clHDChrome    = 3288877;   // #2D2F32  fundo (R:45 G:47 B:50)
-  clHDText      = 16776954;  // #FAFEFF  texto puro
-  clHDIdent     = 14408667;  // #DBDBDB  identifier/symbol
-  clHDKeyword   = 16764262;  // #66CDFF  palavras reservadas
-  clHDComment   = 4487762;   // #527A44  comentários
-  clHDString    = 4017094;   // #C64B3D  strings
-  clHDNumber    = 11062965;  // #B5CEA8  números/float
-  clHDHex       = 10007643;  // #5BB498  hex
-  clHDPreproc   = 11770957;  // #4D9CB3  diretivas/preprocessor
-  clHDAsm       = 13689840;  // #F0E3D0  assembler
-  clHDChar      = 11173375;  // #FF7FAA  caracteres/octal
-  clHDHot       = 16744234;  // #2A7FFF  links (Hot Link do .reg)
-  clHDLineNumber= 8750469;   // #858585  números de linha
-  clHDLineHlBg  = 1840393;   // #09151C  line highlight / right margin
-  clHDBlockFg   = 13948116;  // #D4D4D4  texto selecionado (marked block)
-  clHDBlockBg   = 7884582;   // #264F78  fundo da seleção
-  clHDFindBg    = 6970449;   // #515C6A  busca atual / incremental
-  clHDFindAllBg = 4877130;   // #4A6B4A  demais ocorrências
-  clHDBraceBg   = 12599360;  // #4040C0  realce de chaves
-  clHDErrorBg   = 3296459;   // #CB4C32  linha de erro
-  clHDExecBg    = 5278385;   // #B18A50  ponto de execução
-  clHDBrkBg     = 16610163;  // #7373FD  breakpoint ativo
-  clHDBrkDisBg  = 5921370;   // #5A5A5A  breakpoint desativado/inválido
-  clHDBrkDisFg  = 13427438;  // #EEE2CC  texto breakpoint desativado
-  clHDSyncBg    = 4668213;   // #353B47  sync edit (fundo)
-  clHDSyncFg    = 7818037;   // #354B77  sync edit (realce)
-  clHDTags      = 12378367;  // #FFE0BC  tags XML (bold)
-  clHDBorder    = 4538687;   // #3F4145  bordas suaves
-  clHDDiffAdd   = 6600168;   // #E8B564  diff: adicionada
-  clHDDiffDel   = 5796067;   // #E37058  diff: removida
-  clHDDiffMove  = 10599544;  // #78BCA1  diff: movida
+{ Paleta HardDev usada no esquema abaixo (TColor decimal, BGR: a mesma codificação do
+  .reg do Delphi)
+
+    3288877   #2D2F32  fundo (R:45 G:47 B:50)
+    16776954  #FAFEFF  texto puro
+    14408667  #DBDBDB  identifier/symbol
+    16764262  #66CDFF  palavras reservadas
+    4487762   #527A44  comentários
+    4017094   #C64B3D  strings
+    11062965  #B5CEA8  números/float
+    10007643  #5BB498  hex
+    11770957  #4D9CB3  diretivas/preprocessor
+    13689840  #F0E3D0  assembler
+    11173375  #FF7FAA  caracteres/octal
+    16744234  #2A7FFF  links (Hot Link do .reg)
+    8750469   #858585  números de linha
+    1840393   #09151C  line highlight / right margin
+    13948116  #D4D4D4  texto selecionado (marked block)
+    7884582   #264F78  fundo da seleção
+    6970449   #515C6A  busca atual / incremental
+    4877130   #4A6B4A  demais ocorrências
+    12599360  #4040C0  realce de chaves
+    3296459   #CB4C32  linha de erro
+    5278385   #B18A50  ponto de execução
+    16610163  #7373FD  breakpoint ativo
+    5921370   #5A5A5A  breakpoint desativado/inválido
+    13427438  #EEE2CC  texto breakpoint desativado
+    4668213   #353B47  sync edit (fundo)
+    7818037   #354B77  sync edit (realce)
+    12378367  #FFE0BC  tags XML (bold)
+    4538687   #3F4145  bordas suaves
+    6600168   #E8B564  diff: adicionada
+    5796067   #E37058  diff: removida
+    10599544  #78BCA1  diff: movida
+}
 
 const
   HDThemaSchemeLines: array[0..243] of string = (

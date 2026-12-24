@@ -22,14 +22,13 @@ type
     FRebuildInProgress: Boolean; // rebuild já disparado
     FRebuildSuccess: Boolean;   // resultado do último rebuild
     procedure ApplyThemeToIDE(APalette: TColorPalette);
-    procedure ApplyThemeToEditor(APalette: TColorPalette);
     procedure PaintControl(AControl: TControl; const APalette: TColorPalette);
     procedure FixBlueControls(AControl: TControl);
     procedure ApplyEditorFontLive;
     function HasVisibleModalForm: Boolean;
     procedure DoStartIDERebuild(AData: PtrInt);
     procedure DoShowRebuildResult(AData: PtrInt);
-    procedure DoRestartIDE(AData: PtrInt);
+    procedure DoRestartIDE;
     procedure HandleLazarusBuilt(Sender: TObject; BuildSuccessful: Boolean);
   public
     constructor Create;
@@ -154,10 +153,10 @@ begin
   end;
   if IDEMessageDialog(RSHDTemasRebuildTitle, RSHDTemasRebuildOk,
     mtConfirmation, [mbYes, mbNo]) = mrYes then
-    DoRestartIDE(0);
+    DoRestartIDE;
 end;
 
-procedure THDThemaController.DoRestartIDE(AData: PtrInt);
+procedure THDThemaController.DoRestartIDE;
 begin
   if LazarusIDE = nil then Exit;
   HDLog('Ligaduras: reiniciando a IDE');
@@ -172,7 +171,6 @@ begin
   Palette := FModel.GetCurrentPalette;
   
   ApplyThemeToIDE(Palette);
-  ApplyThemeToEditor(Palette);
 end;
 
 procedure THDThemaController.ApplyWidgetsetTheme(ATheme: TThemeType);
@@ -289,7 +287,7 @@ begin
   begin
     Ed := SourceEditorManagerIntf.SourceEditors[I];
     if (Ed <> nil) and (Ed.EditorControl <> nil) then
-      with THDThemaControlHack(Ed.EditorControl) do
+      with THDThemaControlHack(TControl(Ed.EditorControl)) do
       begin
         if Font.Name <> HDThemaEditorFontName then
           Font.Name := HDThemaEditorFontName;
@@ -386,22 +384,6 @@ begin
     for I := 0 to WinCtrl.ControlCount - 1 do
       PaintControl(WinCtrl.Controls[I], APalette);
   end;
-end;
-
-procedure THDThemaController.ApplyThemeToEditor(APalette: TColorPalette);
-begin
-  // A aplicação de cores ao editor do Lazarus (SynEdit) 
-  // requer a alteração do HighlightingSettings da IDE.
-  // Aqui mapeamos as cores do Model para as cores do SynEdit.
-  
-  {
-    // Exemplo de mapeamento lógico:
-    // SynEdit.Colors.CaretColor := APalette.ForegroundColor;
-    // SynEdit.Colors.GutterColor := APalette.BackgroundColor;
-    // SynEdit.Colors.Keyword := APalette.ReservedWordColor;
-    // SynEdit.Colors.Comment := APalette.CommentColor;
-    // SynEdit.Colors.String := APalette.StringColor;
-  }
 end;
 
 initialization
