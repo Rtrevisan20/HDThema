@@ -1,0 +1,68 @@
+object HDThemaOptionsFrame: THDThemaOptionsFrame
+  Left = 0
+  Height = 252
+  Top = 0
+  Width = 360
+  ClientHeight = 252
+  ClientWidth = 360
+  TabOrder = 0
+  object lblTema: TLabel
+    Left = 16
+    Height = 15
+    Top = 16
+    Width = 40
+    Caption = 'Tema:'
+    ParentColor = False
+  end
+  object cmbTema: TComboBox
+    Left = 16
+    Height = 23
+    Top = 44
+    Width = 208
+    ItemHeight = 0
+    TabOrder = 0
+  end
+  object lblAviso: TLabel
+    Left = 16
+    Height = 15
+    Top = 80
+    Width = 320
+    Caption = 'Reinicie a IDE para aplicar o tema em menus e bordas nativas.'
+    ParentColor = False
+  end
+  object lblEditor: TLabel
+    Left = 16
+    Height = 44
+    Top = 100
+    Width = 330
+    Caption = 'Cores do editor: aplicadas automaticamente conforme o tema da IDE (HDThema_HardDev). O efeito completo ocorre apos reiniciar a IDE.'
+    ParentColor = False
+    WordWrap = True
+  end
+  object btnRestaurar: TButton
+    Left = 16
+    Height = 25
+    Top = 152
+    Width = 200
+    Caption = 'Restaurar padroes da IDE'
+    OnClick = btnRestaurarClick
+    TabOrder = 1
+  end
+  object chkLigaturas: TCheckBox
+    Left = 16
+    Height = 20
+    Top = 186
+    Width = 330
+    Caption = 'Ligaduras no editor (fontes com ligaduras, ex.: JetBrains Mono)'
+    TabOrder = 2
+  end
+  object lblLigaduras: TLabel
+    Left = 16
+    Height = 44
+    Top = 212
+    Width = 330
+    Caption = 'Ao marcar/desmarcar e clicar OK, a propria IDE se reconstroi (com confirmacao) e reinicia para aplicar - e o unico jeito de o SynEdit ser recompilado sem a diretiva.'
+    ParentColor = False
+    WordWrap = True
+  end
+end

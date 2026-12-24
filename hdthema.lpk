@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="5">
+    <PathDelim Value="\"/>
+    <Name Value="HDThema"/>
+    <Type Value="RunAndDesignTime"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <PathDelim Value="\"/>
+      <SearchPaths>
+        <OtherUnitFiles Value="src;src\Controller;src\Model;src\View"/>
+        <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
+      </SearchPaths>
+    </CompilerOptions>
+    <Files>
+      <Item>
+        <Filename Value="src\HDThemaReg.pas"/>
+        <HasRegisterProc Value="True"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaReg"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaModel.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaModel"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaOptions.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaOptions"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaDarkColors.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaDarkColors"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaEditorScheme.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaEditorScheme"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaFonts.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaFonts"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Model\HDThemaLigatures.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaLigatures"/>
+      </Item>
+      <Item>
+        <Filename Value="src\Controller\HDThemaController.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaController"/>
+      </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaOptionsFrame.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaOptionsFrame"/>
+      </Item>
+    </Files>
+    <RequiredPkgs>
+      <Item>
+        <PackageName Value="MetaDarkStyle"/>
+      </Item>
+      <Item>
+        <PackageName Value="IdeConfig"/>
+      </Item>
+      <Item>
+        <PackageName Value="FCL"/>
+      </Item>
+      <Item>
+        <PackageName Value="LCL"/>
+      </Item>
+      <Item>
+        <PackageName Value="LCLBase"/>
+      </Item>
+      <Item>
+        <PackageName Value="IDEIntf"/>
+      </Item>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+      <UseFileFilters Value="True"/>
+    </PublishOptions>
+  </Package>
+</CONFIG>

@@ -1,0 +1,13 @@
+# Resultado de compilação
+lib/
+*.ppu
+*.o
+*.or
+*.compiled
+*.rsj
+
+# Cópias e sessão da IDE
+backup/
+*.bak
+*.lps
+*~
