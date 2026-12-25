@@ -108,3 +108,7 @@ O código segue o padrão MVC:
 
 - [MetaDarkStyle](https://github.com/zamtmn/metadarkstyle), de Andrey Zubarev e Alexander Koblov: motor do tema escuro.
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), da JetBrains: fonte do editor, sob a licença SIL Open Font License 1.1.
+
+## Licença
+
+O código do HDThema está sob a [licença MIT](LICENSE). As fontes da pasta `font` têm licença própria, a [SIL Open Font License 1.1](font/OFL.txt).

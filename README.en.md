@@ -108,3 +108,7 @@ The code follows the MVC pattern:
 
 - [MetaDarkStyle](https://github.com/zamtmn/metadarkstyle), by Andrey Zubarev and Alexander Koblov: dark theme engine.
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), by JetBrains: editor font, under the SIL Open Font License 1.1.
+
+## License
+
+The HDThema code is under the [MIT license](LICENSE). The fonts in the `font` folder have their own license, the [SIL Open Font License 1.1](font/OFL.txt).
