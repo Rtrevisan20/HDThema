@@ -7,6 +7,7 @@ interface
 uses
   Classes, SysUtils, Controls, Graphics, Forms, Dialogs, SrcEditorIntf,
   IDECommands, IDEDialogs, LazIDEIntf,
+  SynEdit, SynGutter, SynGutterLineOverview,
   HDThemaModel, HDThemaDarkColors, HDThemaOptions, HDThemaEditorScheme,
   HDThemaFonts, HDThemaControls, uMetaDarkStyle, uDarkStyleParams;
 
@@ -25,6 +26,7 @@ type
     procedure PaintControl(AControl: TControl; const APalette: TColorPalette);
     procedure FixBlueControls(AControl: TControl);
     procedure ApplyEditorFontLive;
+    procedure ApplyRightGutterColorsLive;
     function HasVisibleModalForm: Boolean;
     procedure DoStartIDERebuild(AData: PtrInt);
     procedure DoShowRebuildResult(AData: PtrInt);
@@ -267,6 +269,9 @@ begin
   // Fonte do editor AO VIVO: cobre também editores de novas abas
   ApplyEditorFontLive;
 
+  // Faixa de visão geral, ao lado da barra de rolagem do editor
+  ApplyRightGutterColorsLive;
+
   // O hover dos "link labels" da IDE restaura o clBlue via MouseLeave;
   // este scanner traz de volta a cor de link do tema (apenas no Dark).
   if FModel.CurrentTheme = ttDark then
@@ -300,6 +305,38 @@ begin
           Font.Name := HDThemaEditorFontName;
         if Font.Size <> HDThemaEditorFontSize then
           Font.Size := HDThemaEditorFontSize;
+      end;
+  end;
+end;
+
+procedure THDThemaController.ApplyRightGutterColorsLive;
+var
+  I, J: Integer;
+  Ed: TSourceEditorInterface;
+  Syn: TSynEdit;
+  Separator: TSynGutterSeparator;
+begin
+  if (FModel.CurrentTheme <> ttDark) or (SourceEditorManagerIntf = nil) then
+    Exit;
+  // A IDE só aplica o esquema de cores nas partes da calha ESQUERDA. Na
+  // direita, o fundo e os separadores ficam com o claro fixo do SynEdit:
+  // aqui eles recebem as cores que o esquema deu à esquerda.
+  for I := 0 to SourceEditorManagerIntf.SourceEditorCount - 1 do
+  begin
+    Ed := SourceEditorManagerIntf.SourceEditors[I];
+    if (Ed = nil) or not (Ed.EditorControl is TSynEdit) then
+      Continue;
+    Syn := TSynEdit(Ed.EditorControl);
+    Separator := Syn.Gutter.SeparatorPart;
+    for J := 0 to Syn.RightGutter.Parts.Count - 1 do
+      if Syn.RightGutter.Parts[J] is TSynGutterLineOverview then
+        Syn.RightGutter.Parts[J].MarkupInfo.Background := Syn.Gutter.Color
+      else if Syn.RightGutter.Parts[J] is TSynGutterSeparator then
+      begin
+        Syn.RightGutter.Parts[J].MarkupInfo.Background := Syn.Gutter.Color;
+        if Separator <> nil then
+          Syn.RightGutter.Parts[J].MarkupInfo.Foreground :=
+            Separator.MarkupInfo.Foreground;
       end;
   end;
 end;

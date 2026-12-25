@@ -100,6 +100,9 @@
       <Item>
         <PackageName Value="IDEIntf"/>
       </Item>
+      <Item>
+        <PackageName Value="SynEdit"/>
+      </Item>
     </RequiredPkgs>
     <UsageOptions>
       <UnitPath Value="$(PkgOutDir)"/>
