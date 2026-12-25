@@ -106,9 +106,11 @@ The code follows the MVC pattern:
 
 ## Credits
 
-- [MetaDarkStyle](https://github.com/zamtmn/metadarkstyle), by Andrey Zubarev and Alexander Koblov: dark theme engine.
+- [MetaDarkStyle](https://github.com/zamtmn/metadarkstyle), by Andrey Zubarev and Alexander Koblov: dark theme engine, used as a dependency and installed separately, under the LGPL 2.1 or later, with a linking exception.
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), by JetBrains: editor font, under the SIL Open Font License 1.1.
 
 ## License
 
 The HDThema code is under the [MIT license](LICENSE). The fonts in the `font` folder have their own license, the [SIL Open Font License 1.1](font/OFL.txt).
+
+Older versions of `src/Model/HDThemaOptions.pas`, in the Git history, were adapted from MetaDarkStyle and remain under its license. The file has since been rewritten.

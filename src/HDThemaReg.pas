@@ -4,9 +4,8 @@ unit HDThemaReg;
 
 {
   Ponto de entrada do pacote na IDE.
-  Registra a página de opções em: Ferramentas -> Opções -> Ambiente -> HDThema
+  Registra a página de opções em: Ferramentas -> Opções -> Ambiente -> HDTemas
   e aplica o tema salvo durante a inicialização da IDE.
-  Segue o padrão da unidade registerMetaDarkStyleDSGN do projeto metadarkstyle.
 }
 
 interface
@@ -17,19 +16,20 @@ uses
   HDThemaModel, HDThemaOptions, HDThemaController, HDThemaOptionsFrame,
   HDThemaEditorScheme, HDThemaFonts, HDThemaIDEColors, HDThemaHelpStyle;
 
-var
-  HDThemaOptionsID: Integer = 1000;
-
 procedure Register;
 
 implementation
+
+const
+  // Posição preferida da página; a IDE escolhe outra se já estiver ocupada
+  OptionsPageIndex = 1000;
 
 procedure ApplyHDThemaOnBoot;
 begin
   if HDThemaOpt = nil then
     Exit;
   // Carrega o tema salvo do disco
-  HDThemaOpt.LoadSafe;
+  HDThemaOpt.Load;
   // Sincroniza o Model com o tema salvo (os handlers de
   // formulário/idle consultam o Model para saber se pintam ou não)
   HDThemaCtrl.Model.CurrentTheme := HDThemaOpt.ThemeMode;
@@ -55,9 +55,7 @@ end;
 
 procedure Register;
 begin
-  HDThemaOptionsID := RegisterIDEOptionsEditor(GroupEnvironment,
-                                               THDThemaOptionsFrame,
-                                               HDThemaOptionsID)^.Index;
+  RegisterIDEOptionsEditor(GroupEnvironment, THDThemaOptionsFrame, OptionsPageIndex);
   // Dicas em HTML sem o fundo amarelo
   if HDThemaCtrl.Model.CurrentTheme = ttDark then
     InstallHDThemaHelpStyle;

@@ -4,7 +4,6 @@ unit HDThemaOptionsFrame;
 
 {
   View: Página de opções da IDE (Ferramentas -> Opções -> Ambiente -> HDTemas).
-  Segue o padrão da unidade MetaDarkStyleDSGNOptionsFrame do projeto metadarkstyle.
 }
 
 interface
@@ -61,9 +60,7 @@ end;
 
 procedure THDThemaOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
 begin
-  cmbTema.Items.Clear;
-  cmbTema.Items.Add(HDThemaDarkName);
-  cmbTema.Items.Add(HDThemaLightName);
+  cmbTema.Items.CommaText := 'Dark,Light';
 end;
 
 procedure THDThemaOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
@@ -78,11 +75,8 @@ begin
     HDThemaOpt.ThemeMode := ttDark
   else
     HDThemaOpt.ThemeMode := ttLight;
-  if HDThemaOpt.Modified then
-    HDThemaOpt.SaveSafe;
+  HDThemaOpt.Save;
   // Aplica SEMPRE — mesmo sem mudança, garante que o tema seja pintado.
-  // (Antes o tema só era aplicado quando Modified=True: escolher o tema
-  // já vigente não mudava nada — bug corrigido)
   HDThemaCtrl.ChangeTheme(HDThemaOpt.ThemeMode);
   // Aplica o esquema do editor conforme o tema da IDE
   // (seleção surte efeito no próximo reinício da IDE)

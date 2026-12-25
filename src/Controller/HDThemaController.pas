@@ -202,7 +202,7 @@ begin
     if not HDThemaOpt.EditorFontEnabled then
     begin
       HDThemaOpt.EditorFontEnabled := True;
-      HDThemaOpt.SaveSafe;
+      HDThemaOpt.Save;
     end;
     // Garante o esquema instalado e seleciona-o para todas as linguagens
     EnsureHDThemaEditorSchemeInstalled;
@@ -214,11 +214,11 @@ begin
       if (HDThemaOpt.FallbackEditorScheme = '') or
          (HDThemaOpt.FallbackEditorScheme = HDThemaSchemeName) then
         HDThemaOpt.FallbackEditorScheme := 'Default';
-      HDThemaOpt.SaveSafe;
+      HDThemaOpt.Save;
     end;
     SetHDThemaEditorSchemeSelection(HDThemaSchemeName);
   end
-  else
+  else if HDThemaOpt.FallbackEditorScheme <> '' then
     // Tema Light: restaura o esquema anterior ao HDThema
     SetHDThemaEditorSchemeSelection(HDThemaOpt.FallbackEditorScheme);
 end;
@@ -352,7 +352,7 @@ begin
     HDThemaOpt.ThemeMode := ttLight;
     HDThemaOpt.FallbackEditorScheme := 'Default';
     HDThemaOpt.EditorFontEnabled := False;
-    HDThemaOpt.SaveSafe;
+    HDThemaOpt.Save;
   end;
   // Repinta agora (feedback imediato); o resto aplica ao reiniciar
   ChangeTheme(ttLight);
