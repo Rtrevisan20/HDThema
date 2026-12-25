@@ -83,7 +83,7 @@ You need write access to the Lazarus folder. If you decline the rebuild, the cha
 1. In **Tools → Options → Environment → HDTemas**, click **Restaurar padroes da IDE**. Do this **before** uninstalling, because the page goes away with the package.
 2. Go to **Package → Install/Uninstall Packages**, remove `HDThema` and rebuild the IDE.
 
-If you restore the defaults but keep the package installed, the JetBrains Mono font comes back the next time the IDE starts. The fonts installed in Windows remain and can be removed in **Settings → Personalization → Fonts**.
+If you keep the package installed, HDThema only applies the JetBrains Mono font again once you choose the Dark theme. The fonts installed in Windows remain and can be removed in **Settings → Personalization → Fonts**.
 
 ## Troubleshooting
 

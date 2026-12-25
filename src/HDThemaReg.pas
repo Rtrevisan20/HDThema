@@ -37,7 +37,8 @@ begin
   // boot). A INSTALAÇÃO das fontes acontece no primeiro idle:
   // no boot handler o PackageEditingInterface ainda é nil e qualquer
   // operação demorada ali é risco de travar o startup da IDE.
-  ApplyHDThemaEditorFont;
+  if HDThemaOpt.EditorFontEnabled then
+    ApplyHDThemaEditorFont;
   // Aplica o esquema de cores do EDITOR de acordo com o tema da IDE:
   // Dark -> HDThema_HardDev (HardDev Theme do Delphi)
   // Light -> esquema anterior ao HDThema

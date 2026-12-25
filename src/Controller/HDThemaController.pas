@@ -15,7 +15,7 @@ type
   private
     FModel: THDThemaModel;
     FFontsPending: Boolean;
-    FEditorFontEnabled: Boolean;
+    FFontResetPending: Boolean; // limpar a fonte ao fechar a IDE
     // Reconstrução da IDE (necessária para aplicar as LIGADURAS, que são
     // uma diretiva de compilação do SynEdit)
     FRebuildPending: Boolean;   // solicitada, aguardando os diálogos fecharem
@@ -29,6 +29,7 @@ type
     procedure DoStartIDERebuild(AData: PtrInt);
     procedure DoShowRebuildResult(AData: PtrInt);
     procedure DoRestartIDE;
+    procedure HandleIDEClose(Sender: TObject);
     procedure HandleLazarusBuilt(Sender: TObject; BuildSuccessful: Boolean);
   public
     constructor Create;
@@ -69,7 +70,7 @@ begin
   inherited Create;
   FModel := THDThemaModel.Create;
   FFontsPending := True;      // instala as fontes no primeiro idle
-  FEditorFontEnabled := True;  // fonte do editor aplicada ao vivo
+  FFontResetPending := False;
   FRebuildPending := False;
   FRebuildInProgress := False;
   FRebuildSuccess := False;
@@ -197,7 +198,12 @@ begin
   if ATheme = ttDark then
   begin
     // Fonte do editor volta a ser aplicada ao vivo
-    FEditorFontEnabled := True;
+    FFontResetPending := False;
+    if not HDThemaOpt.EditorFontEnabled then
+    begin
+      HDThemaOpt.EditorFontEnabled := True;
+      HDThemaOpt.SaveSafe;
+    end;
     // Garante o esquema instalado e seleciona-o para todas as linguagens
     EnsureHDThemaEditorSchemeInstalled;
     // Na primeira aplicação, guarda o esquema que estava ativo antes
@@ -278,7 +284,8 @@ var
   I: Integer;
   Ed: TSourceEditorInterface;
 begin
-  if (not FEditorFontEnabled) or (SourceEditorManagerIntf = nil) then
+  if (HDThemaOpt = nil) or (not HDThemaOpt.EditorFontEnabled) or
+     (SourceEditorManagerIntf = nil) then
     Exit;
   // A IDE NÃO relê editoroptions.xml durante a sessão — e o OK do
   // diálogo de Opções regrava o arquivo com o estado em memória.
@@ -318,20 +325,33 @@ begin
   end;
 end;
 
+procedure THDThemaController.HandleIDEClose(Sender: TObject);
+begin
+  if FFontResetPending then
+    ResetHDThemaEditorFont;
+end;
+
 procedure THDThemaController.RestoreIDESettings;
 begin
-  // Desativa a aplicação ao vivo da fonte do editor
-  FEditorFontEnabled := False;
   // Editor: esquema de volta ao padrão da IDE + remove o arquivo HDThema
   SetHDThemaEditorSchemeSelection('Default');
   DeleteHDThemaEditorScheme;
   // Fonte do editor: remove a nossa (a IDE volta ao padrão)
   ResetHDThemaEditorFont;
+  // O OK das opções regrava a nossa fonte, que ainda está na memória da IDE:
+  // limpa de novo no fechamento, depois da última gravação dela
+  if LazarusIDE <> nil then
+  begin
+    LazarusIDE.RemoveHandlerOnIDEClose(@HandleIDEClose);
+    LazarusIDE.AddHandlerOnIDEClose(@HandleIDEClose);
+    FFontResetPending := True;
+  end;
   // Marca nosso tema como Light (a IDE volta ao visual padrão)
   if HDThemaOpt <> nil then
   begin
     HDThemaOpt.ThemeMode := ttLight;
     HDThemaOpt.FallbackEditorScheme := 'Default';
+    HDThemaOpt.EditorFontEnabled := False;
     HDThemaOpt.SaveSafe;
   end;
   // Repinta agora (feedback imediato); o resto aplica ao reiniciar

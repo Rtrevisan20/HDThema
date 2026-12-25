@@ -33,6 +33,7 @@ type
     var
       FThemeMode: TThemeType;
       FFallbackEditorScheme: String;
+      FEditorFontEnabled: Boolean;
       FChangeStamp: Integer;
       FLastSavedChangeStamp: Integer;
     procedure SetThemeMode(AValue: TThemeType);
@@ -52,6 +53,9 @@ type
     property ThemeMode: TThemeType read FThemeMode write SetThemeMode;
     // Esquema do editor que estava ativo antes do HDThema assumir (restaurado no tema Light)
     property FallbackEditorScheme: String read FFallbackEditorScheme write FFallbackEditorScheme;
+    // False depois de "Restaurar padroes da IDE": o HDThema para de aplicar a
+    // fonte do editor, inclusive nas próximas aberturas da IDE
+    property EditorFontEnabled: Boolean read FEditorFontEnabled write FEditorFontEnabled;
   end;
 
 var
@@ -84,6 +88,7 @@ end;
 constructor THDThemaOptions.Create;
 begin
   FThemeMode := DefaultThemeMode;
+  FEditorFontEnabled := True;
   FChangeStamp := 1;
   FLastSavedChangeStamp := FChangeStamp;
 end;
@@ -121,6 +126,7 @@ begin
       HDThemaThemeModeStr[DefaultThemeMode]);
     Cfg.SetDeleteValue('EditorScheme/FallbackValue',
       FFallbackEditorScheme, DefaultFallbackEditorScheme);
+    Cfg.SetDeleteValue('EditorFont/Enabled', FEditorFontEnabled, True);
   finally
     Cfg.Free;
   end;
@@ -146,6 +152,7 @@ begin
       Cfg.GetValue('ThemeMode/Value', HDThemaThemeModeStr[DefaultThemeMode]));
     FFallbackEditorScheme := Cfg.GetValue('EditorScheme/FallbackValue',
       DefaultFallbackEditorScheme);
+    FEditorFontEnabled := Cfg.GetValue('EditorFont/Enabled', True);
   finally
     Cfg.Free;
   end;

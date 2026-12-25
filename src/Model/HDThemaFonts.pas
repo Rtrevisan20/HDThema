@@ -279,9 +279,16 @@ begin
   try
     Cfg := GetIDEConfigStorage('editoroptions.xml', True);
     try
-      // valor == default => a chave é REMOVIDA (a IDE volta ao padrão)
-      Cfg.SetDeleteValue('EditorOptions/Misc/EditorFont', '', '');
-      Cfg.SetDeleteValue('EditorOptions/Misc/EditorFontSize', 0, 0);
+      // Sem as chaves, a IDE volta ao padrão dela
+      Cfg.DeleteValue('EditorOptions/Misc/EditorFont');
+      Cfg.DeleteValue('EditorOptions/Misc/EditorFontSize');
+      // A fonte que a IDE realmente lê fica em Display. Só remove se for a
+      // nossa: outra fonte ali foi escolhida pelo usuário.
+      if Cfg.GetValue('EditorOptions/Display/EditorFont', '') = HDThemaEditorFontName then
+      begin
+        Cfg.DeleteValue('EditorOptions/Display/EditorFont');
+        Cfg.DeleteValue('EditorOptions/Display/EditorFontSize');
+      end;
     finally
       Cfg.Free;
     end;

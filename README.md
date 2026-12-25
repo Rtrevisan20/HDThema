@@ -83,7 +83,7 @@ Você precisa ter permissão de escrita na pasta do Lazarus. Se recusar a recons
 1. Em **Ferramentas → Opções → Ambiente → HDTemas**, clique em **Restaurar padroes da IDE**. Faça isso **antes** de desinstalar, porque a página some junto com o pacote.
 2. Vá em **Pacote → Instalar/Desinstalar pacotes**, remova o `HDThema` e reconstrua a IDE.
 
-Se você restaurar os padrões e mantiver o pacote instalado, a fonte JetBrains Mono volta na próxima abertura da IDE. As fontes instaladas no Windows permanecem e podem ser removidas em **Configurações → Personalização → Fontes**.
+Se você mantiver o pacote instalado, o HDThema só volta a aplicar a fonte JetBrains Mono quando você escolher o tema Dark de novo. As fontes instaladas no Windows permanecem e podem ser removidas em **Configurações → Personalização → Fontes**.
 
 ## Solução de problemas
 
