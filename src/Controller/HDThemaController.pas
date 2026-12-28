@@ -417,7 +417,10 @@ begin
       else if Syn.RightGutter.Parts[J] is TSynGutterSeparator then
       begin
         Syn.RightGutter.Parts[J].MarkupInfo.Background := Syn.Gutter.Color;
-        if Separator <> nil then
+        // Com o minimapa, a linha entre o texto e a faixa some no fundo
+        if (HDThemaOpt <> nil) and HDThemaOpt.MinimapEnabled then
+          Syn.RightGutter.Parts[J].MarkupInfo.Foreground := Syn.Gutter.Color
+        else if Separator <> nil then
           Syn.RightGutter.Parts[J].MarkupInfo.Foreground :=
             Separator.MarkupInfo.Foreground;
       end;

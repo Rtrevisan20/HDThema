@@ -42,7 +42,7 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 ### Minimap
 
 - Shows a miniature of the file to the right of the editor, with syntax colors and the visible part marked. Click or drag to navigate. Off by default.
-- While it is on, the strip next to the scroll bar no longer repeats the visible part. It still shows modified lines and bookmarks.
+- While it is on, the strip next to the scroll bar no longer shows the visible part or the unit sections. It still shows modified lines and bookmarks.
 
 ### Code completion colors
 

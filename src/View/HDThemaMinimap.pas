@@ -12,10 +12,17 @@ unit HDThemaMinimap;
 interface
 
 uses
-  Classes, SysUtils, Math, Types, LCLType, Controls, Graphics, SynEdit, SynEditTypes,
+  Classes, SysUtils, Math, Types, TypInfo, LCLType, Controls, Graphics, SynEdit, SynEditTypes,
   SynEditHighlighter, SynGutterLineOverview;
 
 type
+  // Bloco escondido da faixa de visão geral, com a cor que a IDE deu a ele
+  THiddenBand = record
+    Hidden: Boolean;
+    IDEColor: TColor;
+    HiddenColor: TColor;
+  end;
+
   THDThemaMinimap = class(TCustomControl)
   private
     FEditor: TSynEdit;
@@ -28,12 +35,10 @@ type
     FDragging: Boolean;
     FDragY: Integer;
     FDragTop: Integer;
-    FBandHidden: Boolean;
-    FBandColor: TColor;      // cor que a IDE deu ao trecho visível na faixa
-    FBandPriority: Integer;
-    FBandHiddenColor: TColor;
-    procedure HidePageBand;
-    procedure RestorePageBand;
+    FPageBand: THiddenBand;
+    FSectionBand: THiddenBand;
+    procedure HideBands;
+    procedure RestoreBands;
     procedure EditorStatusChanged(Sender: TObject; Changes: TSynStatusChanges);
     function EditorReady: Boolean;
     function RowHeight: Integer;
@@ -126,65 +131,107 @@ begin
   if not (csDestroying in FEditor.ComponentState) then
   begin
     FEditor.UnRegisterStatusChangedHandler(@EditorStatusChanged);
-    RestorePageBand;
+    RestoreBands;
   end;
   FBuffer.Free;
   inherited Destroy;
 end;
 
-{ Trecho visível na faixa de visão geral, ao lado da barra de rolagem }
-function FindPageBand(AEditor: TSynEdit;
-  out ABackground: TColor): TSynGutterLOvProviderCurrentPage;
+{ Faixa ao lado da barra de rolagem }
+function FindOverview(AEditor: TSynEdit): TSynGutterLineOverview;
 var
-  I, J: Integer;
-  Overview: TSynGutterLineOverview;
+  I: Integer;
 begin
-  ABackground := clNone;
   for I := 0 to AEditor.RightGutter.Parts.Count - 1 do
     if AEditor.RightGutter.Parts[I] is TSynGutterLineOverview then
-    begin
-      Overview := TSynGutterLineOverview(AEditor.RightGutter.Parts[I]);
-      ABackground := Overview.MarkupInfo.Background;
-      for J := 0 to Overview.Providers.Count - 1 do
-        if Overview.Providers[J] is TSynGutterLOvProviderCurrentPage then
-          Exit(TSynGutterLOvProviderCurrentPage(Overview.Providers[J]));
-    end;
+      Exit(TSynGutterLineOverview(AEditor.RightGutter.Parts[I]));
   Result := nil;
 end;
 
-{ O minimapa já mostra o trecho visível. Na faixa ele some: vai para trás das outras
-  marcas, com a cor do fundo. }
-procedure THDThemaMinimap.HidePageBand;
-var
-  Band: TSynGutterLOvProviderCurrentPage;
-  Background: TColor;
+{ Seções da unit (interface, implementation...). A classe é interna da IDE: só dá para
+  reconhecê-la pelo nome. }
+function IsSectionBand(AProvider: TSynGutterLineOverviewProvider): Boolean;
 begin
-  Band := FindPageBand(FEditor, Background);
-  if Band = nil then
-    Exit;
-  // A IDE devolve a cor dela quando aplica as opções do editor
-  if not FBandHidden or (Band.Color <> FBandHiddenColor) then
-    FBandColor := Band.Color;
-  if not FBandHidden then
-    FBandPriority := Band.Priority;
-  FBandHidden := True;
-  FBandHiddenColor := Background;
-  Band.Color := FBandHiddenColor;
-  Band.Priority := -1;
+  Result := AProvider.ClassNameIs('TIDESynGutterLOvProviderPascal');
 end;
 
-procedure THDThemaMinimap.RestorePageBand;
+{ As seções ocupam blocos inteiros; assim cada uma vira só uma linha }
+procedure SetSectionsAsLines(AProvider: TSynGutterLineOverviewProvider; AValue: Boolean);
 var
-  Band: TSynGutterLOvProviderCurrentPage;
-  Background: TColor;
+  OldHeight: Integer;
 begin
-  Band := FindPageBand(FEditor, Background);
-  if not FBandHidden or (Band = nil) then
+  if not IsPublishedProp(AProvider, 'SingleLine') or
+     (GetOrdProp(AProvider, 'SingleLine') = Ord(AValue)) then
     Exit;
-  Band.Priority := FBandPriority;
-  if Band.Color = FBandHiddenColor then
-    Band.Color := FBandColor;
-  FBandHidden := False;
+  SetOrdProp(AProvider, 'SingleLine', Ord(AValue));
+  // A IDE só recalcula onde cada seção termina quando a altura muda
+  OldHeight := AProvider.Height;
+  AProvider.Height := OldHeight + 1;
+  AProvider.Height := OldHeight;
+end;
+
+procedure HideBand(AProvider: TSynGutterLineOverviewProvider; ABackground: TColor;
+  var ABand: THiddenBand);
+begin
+  // A IDE devolve a cor dela quando aplica as opções do editor
+  if not ABand.Hidden or (AProvider.Color <> ABand.HiddenColor) then
+    ABand.IDEColor := AProvider.Color;
+  ABand.Hidden := True;
+  ABand.HiddenColor := ABackground;
+  AProvider.Color := ABackground;
+end;
+
+procedure RestoreBand(AProvider: TSynGutterLineOverviewProvider; var ABand: THiddenBand);
+begin
+  if ABand.Hidden and (AProvider.Color = ABand.HiddenColor) then
+    AProvider.Color := ABand.IDEColor;
+  ABand.Hidden := False;
+end;
+
+{ Ao lado do minimapa, os blocos cinza da faixa (trecho visível e seções da unit)
+  parecem outra barra de rolagem. Ficam só as linhas modificadas e os marcadores. }
+procedure THDThemaMinimap.HideBands;
+var
+  I: Integer;
+  Overview: TSynGutterLineOverview;
+  Provider: TSynGutterLineOverviewProvider;
+begin
+  Overview := FindOverview(FEditor);
+  if Overview = nil then
+    Exit;
+  for I := 0 to Overview.Providers.Count - 1 do
+  begin
+    Provider := Overview.Providers[I];
+    if Provider is TSynGutterLOvProviderCurrentPage then
+      HideBand(Provider, Overview.MarkupInfo.Background, FPageBand)
+    else if IsSectionBand(Provider) then
+    begin
+      SetSectionsAsLines(Provider, True);
+      HideBand(Provider, Overview.MarkupInfo.Background, FSectionBand);
+    end;
+  end;
+end;
+
+procedure THDThemaMinimap.RestoreBands;
+var
+  I: Integer;
+  Overview: TSynGutterLineOverview;
+  Provider: TSynGutterLineOverviewProvider;
+begin
+  Overview := FindOverview(FEditor);
+  if Overview = nil then
+    Exit;
+  for I := 0 to Overview.Providers.Count - 1 do
+  begin
+    Provider := Overview.Providers[I];
+    if Provider is TSynGutterLOvProviderCurrentPage then
+      RestoreBand(Provider, FPageBand)
+    else if IsSectionBand(Provider) then
+    begin
+      RestoreBand(Provider, FSectionBand);
+      SetSectionsAsLines(Provider, False);
+    end;
+  end;
 end;
 
 procedure THDThemaMinimap.EditorStatusChanged(Sender: TObject; Changes: TSynStatusChanges);
@@ -203,7 +250,7 @@ var
 begin
   if Parent <> FEditor.Parent then
     Parent := FEditor.Parent;
-  HidePageBand;
+  HideBands;
   if (Parent = nil) or not IsVisible then
     Exit;
   NeedPaint := (FTextStamp <> FEditor.ChangeStamp) or (FLineCount <> FEditor.Lines.Count) or
