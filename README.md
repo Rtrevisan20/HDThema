@@ -17,7 +17,7 @@ Tema escuro para a IDE do Lazarus, inspirado no visual da IDE do Delphi. O pacot
 
 - **Links das páginas de opções:** o azul escuro padrão vira `#4D9CB3`.
 - **Janela Mensagens:** cabeçalhos em tons escuros, no lugar do amarelo, verde e azul fortes.
-- **Inspetor de Objetos:** cores legíveis para valores alterados, referências, subpropriedades e valores diferentes entre componentes selecionados.
+- **Inspetor de Objetos:** cores legíveis para valores alterados, referências, subpropriedades, propriedades somente leitura e valores diferentes entre componentes selecionados.
 - **Combobox e listas:** borda visível, com realce no mouse e no foco, e item selecionado legível.
 - **Dicas em HTML:** fundo escuro no lugar do amarelo, no painel de ajuda do Inspetor de Objetos e nas dicas do editor.
 

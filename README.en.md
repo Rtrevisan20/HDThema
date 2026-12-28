@@ -17,7 +17,7 @@ A dark theme for the Lazarus IDE, inspired by the look of the Delphi IDE. The pa
 
 - **Links on the options pages:** the default dark blue becomes `#4D9CB3`.
 - **Messages window:** dark-toned headers instead of the bright yellow, green and blue.
-- **Object Inspector:** readable colors for changed values, references, subproperties and values that differ between selected components.
+- **Object Inspector:** readable colors for changed values, references, subproperties, read-only properties and values that differ between selected components.
 - **Combo boxes and lists:** a visible border, highlighted on hover and focus, and a readable selected item.
 - **HTML hints:** a dark background instead of yellow, in the Object Inspector help panel and in editor hints.
 

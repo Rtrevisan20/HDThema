@@ -9,7 +9,7 @@ unit HDThemaIDEColors;
     para texto preto e esconde o texto claro;
   - Inspetor de Objetos: fundo rosa das propriedades com valores diferentes entre os
     componentes selecionados, e o bordô e o verde escuros dos valores alterados, das
-    referências e das subpropriedades.
+    referências e das subpropriedades, e o cinza fraco das propriedades somente leitura.
 
   Só são trocadas as cores que ainda estão no padrão da IDE: o que o usuário escolheu nas
   opções fica como está. No tema Light, as nossas voltam ao padrão.
@@ -36,7 +36,7 @@ const
   MsgPath = 'EnvironmentOptions/MsgView/Colors/';
   OIPath = 'ObjectInspectorOptions/Color/';
   // caminhos e padrões de ide/envguioptions.pas e ideintf/objectinspector.pp
-  IDEColors: array[0..7] of TIDEColor = (
+  IDEColors: array[0..8] of TIDEColor = (
     (Path: MsgPath + 'Running';    IDEDefault: clYellow;          Dark: TColor($00204A5C)), // #5C4A20
     (Path: MsgPath + 'Success';    IDEDefault: TColor($0060FF60); Dark: TColor($0035522A)), // #2A5235
     (Path: MsgPath + 'Failed';     IDEDefault: TColor($006060FF); Dark: TColor($0030306B)), // #6B3030
@@ -45,7 +45,8 @@ const
     (Path: OIPath + 'ValueDifferBackgrnd'; IDEDefault: TColor($00F0F0FF); Dark: TColor($00746253)),
     (Path: OIPath + 'Value';         IDEDefault: clMaroon; Dark: TColor($00756CE0)),   // #E06C75
     (Path: OIPath + 'References';    IDEDefault: clMaroon; Dark: TColor($00756CE0)),   // #E06C75
-    (Path: OIPath + 'SubProperties'; IDEDefault: clGreen;  Dark: TColor($008FC98F))); // #8FC98F
+    (Path: OIPath + 'SubProperties'; IDEDefault: clGreen;  Dark: TColor($008FC98F)),   // #8FC98F
+    (Path: OIPath + 'ReadOnly';      IDEDefault: clGrayText; Dark: TColor($00A0A0A0))); // #A0A0A0
 
 procedure ApplyHDThemaIDEColors(ADark: Boolean);
 var
