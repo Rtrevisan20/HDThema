@@ -47,6 +47,7 @@ type
     spnEspessura: TSpinEdit;
     chkLigaturas: TCheckBox;
     chkQuebraLinha: TCheckBox;
+    chkMinimapa: TCheckBox;
     grpPaineis: TGroupBox;
     chkFontePaineis: TCheckBox;
     cmbFontePaineis: TComboBox;
@@ -110,6 +111,7 @@ begin
   cmbCursor.ItemIndex := Ord(HDThemaOpt.CaretShape);
   spnEspessura.Value := HDThemaOpt.CaretWidth;
   chkQuebraLinha.Checked := HDThemaOpt.LineWrapEnabled;
+  chkMinimapa.Checked := HDThemaOpt.MinimapEnabled;
   chkFontePaineis.Checked := HDThemaOpt.PanelFontEnabled;
   cmbFontePaineis.Text := HDThemaOpt.PanelFontName;
   spnFontePaineis.Value := HDThemaOpt.PanelFontSize;
@@ -130,6 +132,7 @@ begin
     HDThemaOpt.ThemeMode := ttLight;
   // Aplicadas pelo Controller nas janelas abertas, sem reiniciar a IDE
   HDThemaOpt.LineWrapEnabled := chkQuebraLinha.Checked;
+  HDThemaOpt.MinimapEnabled := chkMinimapa.Checked;
   HDThemaOpt.EditorFontEnabled := chkFonteEditor.Checked;
   if Trim(cmbFonteEditor.Text) <> '' then
     HDThemaOpt.EditorFontName := Trim(cmbFonteEditor.Text);

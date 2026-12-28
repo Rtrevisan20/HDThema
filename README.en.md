@@ -39,6 +39,15 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 
 - Shape: vertical line, block, half block or underline. The vertical line can be 1 to 8 pixels wide.
 
+### Minimap
+
+- Shows a miniature of the file to the right of the editor, with syntax colors and the visible part marked. Click or drag to navigate. Off by default.
+- While it is on, the strip next to the scroll bar no longer repeats the visible part. It still shows modified lines and bookmarks.
+
+### Code completion colors
+
+- In the Dark theme, the types in the list (`var`, `type`, `function`...) get colors that are readable on a dark background.
+
 ### Panel font
 
 - Font and size for the Messages window and the Object Inspector, which the IDE does not let you change. Off by default.
@@ -55,7 +64,7 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 
 ### Restore defaults
 
-- One button undoes the HDThema changes: theme, color scheme, editor font, ligatures, line wrap, caret and panel font.
+- One button undoes the HDThema changes: theme, color scheme, editor font, ligatures, line wrap, minimap, caret and panel font.
 
 ## Requirements
 
@@ -81,6 +90,7 @@ Open **Tools → Options → Environment → HDTemas**. The page itself is in Po
 | **Tema** (Theme) | Switches between Dark and Light | Partly right away, the rest after restarting the IDE |
 | **Usar esta fonte no editor** (Use this font in the editor) | Sets the editor font and size | Right away |
 | **Cursor** and **Espessura** (Caret and width) | Change the caret shape and width | Right away |
+| **Mostrar o minimapa a direita do editor** (Show the minimap to the right of the editor) | Turns the minimap on or off | Right away |
 | **Ligaduras no editor** (Editor ligatures) | Turns ligatures on or off | After rebuilding and restarting the IDE |
 | **Quebrar linhas na margem direita do editor** (Wrap lines at the right margin) | Turns visual line wrap on or off | Right away |
 | **Usar esta fonte em Mensagens e no Inspetor de Objetos** (Use this font in Messages and the Object Inspector) | Sets the font and size of those panels | Right away |
@@ -118,7 +128,7 @@ The code follows the MVC pattern:
 |---|---|
 | `src/HDThemaReg.pas` | IDE registration and applying the theme at startup |
 | `src/Model` | Palettes, saved options, editor scheme, fonts and ligatures |
-| `src/View` | Options page, control finishing, hint style, fonts, caret and line wrap |
+| `src/View` | Options page, control finishing, hint style, fonts, caret, minimap, code completion and line wrap |
 | `src/Controller` | Applying the theme and rebuilding the IDE |
 | `font` | JetBrains Mono fonts |
 

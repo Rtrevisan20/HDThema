@@ -90,6 +90,16 @@
         <AddToUsesPkgSection Value="False"/>
         <UnitName Value="HDThemaLook"/>
       </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaMinimap.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaMinimap"/>
+      </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaCompletion.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaCompletion"/>
+      </Item>
     </Files>
     <RequiredPkgs>
       <Item>

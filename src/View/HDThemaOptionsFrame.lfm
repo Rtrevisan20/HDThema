@@ -1,9 +1,9 @@
 object HDThemaOptionsFrame: THDThemaOptionsFrame
   Left = 0
-  Height = 448
+  Height = 474
   Top = 0
   Width = 480
-  ClientHeight = 448
+  ClientHeight = 474
   ClientWidth = 480
   TabOrder = 0
   object grpTema: TGroupBox
@@ -45,11 +45,11 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
   end
   object grpEditor: TGroupBox
     Left = 8
-    Height = 204
+    Height = 230
     Top = 112
     Width = 464
     Caption = 'Editor'
-    ClientHeight = 184
+    ClientHeight = 210
     ClientWidth = 460
     TabOrder = 1
     object chkFonteEditor: TCheckBox
@@ -117,18 +117,26 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
       Caption = 'Quebrar linhas na margem direita do editor (so visual, o arquivo nao muda)'
       TabOrder = 5
     end
-    object chkLigaturas: TCheckBox
+    object chkMinimapa: TCheckBox
       Left = 12
       Height = 19
       Top = 122
       Width = 436
-      Caption = 'Ligaduras no editor (fontes com ligaduras, ex.: JetBrains Mono)'
+      Caption = 'Mostrar o minimapa a direita do editor'
       TabOrder = 6
+    end
+    object chkLigaturas: TCheckBox
+      Left = 12
+      Height = 19
+      Top = 148
+      Width = 436
+      Caption = 'Ligaduras no editor (fontes com ligaduras, ex.: JetBrains Mono)'
+      TabOrder = 7
     end
     object lblLigaduras: TLabel
       Left = 32
       Height = 32
-      Top = 144
+      Top = 170
       Width = 416
       AutoSize = False
       Caption = 'Ao mudar as ligaduras, a IDE precisa ser reconstruida e reiniciada. O HDThema pergunta antes de fazer isso.'
@@ -139,7 +147,7 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
   object grpPaineis: TGroupBox
     Left = 8
     Height = 80
-    Top = 324
+    Top = 350
     Width = 464
     Caption = 'Paineis'
     ClientHeight = 60
@@ -173,7 +181,7 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
   object btnRestaurar: TButton
     Left = 8
     Height = 25
-    Top = 412
+    Top = 438
     Width = 200
     Caption = 'Restaurar padroes da IDE'
     OnClick = btnRestaurarClick

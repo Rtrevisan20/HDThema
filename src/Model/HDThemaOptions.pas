@@ -40,8 +40,10 @@ type
     PanelFontSize: Integer;
     // Quebra visual de linha na margem direita do editor
     LineWrapEnabled: Boolean;
+    // Minimapa do arquivo à direita do editor
+    MinimapEnabled: Boolean;
     constructor Create;
-    // Volta as personalizações (fontes, cursor e quebra de linha) ao padrão da IDE
+    // Volta as personalizações (fontes, cursor, quebra de linha e minimapa) ao padrão da IDE
     procedure ResetCustomization;
     // Uma falha de leitura ou gravação vai para o log e não interrompe a IDE
     procedure Load;
@@ -62,6 +64,7 @@ const
   SchemeKey = 'EditorScheme/FallbackValue';
   FontKey = 'EditorFont/Enabled';
   WrapKey = 'LineWrap/Enabled';
+  MinimapKey = 'Minimap/Enabled';
   FontNameKey = 'EditorFont/Name';
   FontSizeKey = 'EditorFont/Size';
   CaretShapeKey = 'Caret/Shape';
@@ -98,6 +101,7 @@ begin
   PanelFontName := DefaultPanelFontName;
   PanelFontSize := DefaultPanelFontSize;
   LineWrapEnabled := False;
+  MinimapEnabled := False;
 end;
 
 function TextToCaretShape(const AText: String): THDThemaCaretShape;
@@ -123,6 +127,7 @@ begin
       FallbackEditorScheme := Storage.GetValue(SchemeKey, '');
       EditorFontEnabled := Storage.GetValue(FontKey, True);
       LineWrapEnabled := Storage.GetValue(WrapKey, False);
+      MinimapEnabled := Storage.GetValue(MinimapKey, False);
       EditorFontName := Storage.GetValue(FontNameKey, DefaultFontName);
       EditorFontSize := EnsureRange(Storage.GetValue(FontSizeKey, DefaultFontSize),
         HDThemaMinFontSize, HDThemaMaxFontSize);
@@ -157,6 +162,7 @@ begin
       Storage.SetValue(SchemeKey, FallbackEditorScheme);
       Storage.SetValue(FontKey, EditorFontEnabled);
       Storage.SetValue(WrapKey, LineWrapEnabled);
+      Storage.SetValue(MinimapKey, MinimapEnabled);
       Storage.SetValue(FontNameKey, EditorFontName);
       Storage.SetValue(FontSizeKey, EditorFontSize);
       Storage.SetValue(CaretShapeKey, CaretShapeValues[CaretShape]);

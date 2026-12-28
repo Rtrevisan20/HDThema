@@ -39,6 +39,15 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 
 - Formato: linha vertical, bloco, meio bloco ou sublinhado. A linha vertical pode ter de 1 a 8 pixels de espessura.
 
+### Minimapa
+
+- Mostra o arquivo em miniatura à direita do editor, com as cores do destaque de sintaxe e o trecho visível marcado. Clique ou arraste para navegar. Vem desligado.
+- Com ele ligado, a faixa ao lado da barra de rolagem deixa de repetir o trecho visível e continua mostrando linhas modificadas e marcadores.
+
+### Cores do autocompletar
+
+- No tema Dark, os tipos da lista (`var`, `type`, `function`...) ganham cores legíveis no fundo escuro.
+
 ### Fonte dos painéis
 
 - Fonte e tamanho da janela Mensagens e do Inspetor de Objetos, que a IDE não deixa mudar. Vem desligada.
@@ -55,7 +64,7 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 
 ### Restaurar padrões
 
-- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor, ligaduras, quebra de linha, cursor e fonte dos painéis.
+- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor, ligaduras, quebra de linha, minimapa, cursor e fonte dos painéis.
 
 ## Requisitos
 
@@ -81,6 +90,7 @@ Abra **Ferramentas → Opções → Ambiente → HDTemas**. A página está em p
 | **Tema** | Alterna entre Dark e Light | Parte na hora, o restante ao reiniciar a IDE |
 | **Usar esta fonte no editor** | Escolhe a fonte e o tamanho do editor | Na hora |
 | **Cursor** e **Espessura** | Mudam o formato e a espessura do cursor | Na hora |
+| **Mostrar o minimapa a direita do editor** | Liga ou desliga o minimapa | Na hora |
 | **Ligaduras no editor** | Liga ou desliga as ligaduras | Depois de reconstruir e reiniciar a IDE |
 | **Quebrar linhas na margem direita do editor** | Liga ou desliga a quebra visual de linha | Na hora |
 | **Usar esta fonte em Mensagens e no Inspetor de Objetos** | Escolhe a fonte e o tamanho desses painéis | Na hora |
@@ -118,7 +128,7 @@ O código segue o padrão MVC:
 |---|---|
 | `src/HDThemaReg.pas` | Registro na IDE e aplicação do tema na abertura |
 | `src/Model` | Paletas, opções salvas, esquema do editor, fontes e ligaduras |
-| `src/View` | Página de opções, acabamento dos controles, estilo das dicas, fontes, cursor e quebra de linha |
+| `src/View` | Página de opções, acabamento dos controles, estilo das dicas, fontes, cursor, minimapa, autocompletar e quebra de linha |
 | `src/Controller` | Aplicação do tema e reconstrução da IDE |
 | `font` | Fontes JetBrains Mono |
 

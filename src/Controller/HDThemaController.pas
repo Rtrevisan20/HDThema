@@ -10,7 +10,8 @@ uses
   IDECommands, IDEDialogs, LazIDEIntf, IDEMsgIntf, FormEditingIntf,
   SynEdit, SynEditPointClasses, SynGutter, SynGutterLineOverview,
   HDThemaModel, HDThemaDarkColors, HDThemaOptions, HDThemaEditorScheme,
-  HDThemaFonts, HDThemaControls, HDThemaLineWrap, HDThemaLook, uMetaDarkStyle, uDarkStyleParams;
+  HDThemaFonts, HDThemaControls, HDThemaLineWrap, HDThemaLook,
+  HDThemaMinimap, HDThemaCompletion, uMetaDarkStyle, uDarkStyleParams;
 
 type
   THDThemaController = class
@@ -26,6 +27,8 @@ type
     FLineWrapFailed: Boolean;   // não tenta de novo nesta sessão
     FLook: THDThemaEditorLook;  // fonte e cursor dos editores
     FLookFailed: Boolean;
+    FMinimapFailed: Boolean;
+    FCompletionFailed: Boolean;
     FPanelFontApplied: Boolean;
     FIDEOptionsOpen: Boolean;
     procedure ApplyThemeToIDE(APalette: TColorPalette);
@@ -36,6 +39,8 @@ type
     procedure ApplyPanelFontLive;
     procedure ApplyRightGutterColorsLive;
     procedure ApplyLineWrapLive;
+    procedure ApplyMinimapLive;
+    procedure ApplyCompletionColorsLive;
     function HasVisibleModalForm: Boolean;
     function IsIDEOptionsOpen: Boolean;
     procedure DoStartIDERebuild(AData: PtrInt);
@@ -278,6 +283,8 @@ begin
 
   // Quebra visual de linha na margem direita
   ApplyLineWrapLive;
+  ApplyMinimapLive;
+  ApplyCompletionColorsLive;
 
   // O hover dos "link labels" da IDE restaura o clBlue via MouseLeave;
   // este scanner traz de volta a cor de link do tema (apenas no Dark).
@@ -414,6 +421,44 @@ begin
           Syn.RightGutter.Parts[J].MarkupInfo.Foreground :=
             Separator.MarkupInfo.Foreground;
       end;
+  end;
+end;
+
+procedure THDThemaController.ApplyMinimapLive;
+var
+  I: Integer;
+  Ed: TSourceEditorInterface;
+begin
+  if FMinimapFailed or (HDThemaOpt = nil) or (SourceEditorManagerIntf = nil) then
+    Exit;
+  try
+    for I := 0 to SourceEditorManagerIntf.SourceEditorCount - 1 do
+    begin
+      Ed := SourceEditorManagerIntf.SourceEditors[I];
+      if (Ed <> nil) and (Ed.EditorControl is TSynEdit) then
+        SetHDThemaMinimap(TSynEdit(Ed.EditorControl), HDThemaOpt.MinimapEnabled);
+    end;
+  except
+    on E: Exception do
+    begin
+      FMinimapFailed := True;
+      HDLog('Minimapa: ERRO - ' + E.ClassName + ': ' + E.Message);
+    end;
+  end;
+end;
+
+procedure THDThemaController.ApplyCompletionColorsLive;
+begin
+  if FCompletionFailed then
+    Exit;
+  try
+    SetHDThemaCompletionColors(FModel.CurrentTheme = ttDark);
+  except
+    on E: Exception do
+    begin
+      FCompletionFailed := True;
+      HDLog('Cores do autocompletar: ERRO - ' + E.ClassName + ': ' + E.Message);
+    end;
   end;
 end;
 
