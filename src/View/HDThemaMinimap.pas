@@ -7,20 +7,22 @@ unit HDThemaMinimap;
 
   É um painel ao lado do editor, dono dele o próprio editor. Desenha só as linhas que
   cabem na altura, com as cores do destaque de sintaxe, e acompanha a rolagem.
+
+  Também mostra as linhas modificadas e as marcas (marcadores, pontos de parada...), no
+  lugar da faixa de visão geral da IDE, que fica escondida.
 }
 
 interface
 
 uses
-  Classes, SysUtils, Math, Types, TypInfo, LCLType, Controls, Graphics, SynEdit, SynEditTypes,
-  SynEditHighlighter, SynGutterLineOverview;
+  Classes, SysUtils, Math, Types, LCLType, Controls, Graphics, SynEdit, SynEditTypes,
+  SynEditHighlighter, SynEditMarks, SynGutter, SynGutterLineOverview;
 
 type
-  // Bloco escondido da faixa de visão geral, com a cor que a IDE deu a ele
-  THiddenBand = record
-    Hidden: Boolean;
-    IDEColor: TColor;
-    HiddenColor: TColor;
+  THDThemaMinimapMark = record
+    Line: Integer;
+    Color: TColor;
+    Priority: Integer;
   end;
 
   THDThemaMinimap = class(TCustomControl)
@@ -35,10 +37,19 @@ type
     FDragging: Boolean;
     FDragY: Integer;
     FDragTop: Integer;
-    FPageBand: THiddenBand;
-    FSectionBand: THiddenBand;
-    procedure HideBands;
-    procedure RestoreBands;
+    FOverviewHidden: Boolean;
+    FMarks: array of THDThemaMinimapMark;
+    FMarksStamp: QWord;
+    FUnsavedColor: TColor;
+    FSavedColor: TColor;
+    procedure HideOverview;
+    function MarksStamp: QWord;
+    procedure ReadMarks;
+    function MarkColor(ALine: Integer): TColor;
+    function ModifiedColor(ALine: Integer): TColor;
+    function HasRuler: Boolean;
+    function RulerLeft: Integer;
+    procedure DrawRuler;
     procedure EditorStatusChanged(Sender: TObject; Changes: TSynStatusChanges);
     function EditorReady: Boolean;
     function RowHeight: Integer;
@@ -71,9 +82,17 @@ type
   TEditorAccess = class(TSynEdit)
   end;
 
+  // AdjustColorForMark também
+  TMarksAccess = class(TSynGutterLOvProviderBookmarks)
+  end;
+
 const
   MapWidth = 110;    // a 96 DPI
   MapRowHeight = 3;  // a última linha de pixels de cada fileira fica vazia
+  MapBarWidth = 3;   // linhas modificadas, à esquerda
+  MapRulerWidth = 6; // marcas do arquivo inteiro, à direita
+  // O azul da IDE para os marcadores não aparece no fundo escuro
+  BookmarkColor = $FF901E;
 
 function FindMinimap(AEditor: TSynEdit): THDThemaMinimap;
 var
@@ -111,6 +130,27 @@ begin
     (Blue(AColor) * APart + Blue(ABack) * (100 - APart)) div 100);
 end;
 
+{ Faixa de visão geral, ao lado da barra de rolagem }
+function FindOverview(AEditor: TSynEdit): TSynGutterLineOverview;
+var
+  I: Integer;
+begin
+  for I := 0 to AEditor.RightGutter.Parts.Count - 1 do
+    if AEditor.RightGutter.Parts[I] is TSynGutterLineOverview then
+      Exit(TSynGutterLineOverview(AEditor.RightGutter.Parts[I]));
+  Result := nil;
+end;
+
+procedure ShowOverview(AEditor: TSynEdit; AVisible: Boolean);
+var
+  I: Integer;
+begin
+  for I := 0 to AEditor.RightGutter.Parts.Count - 1 do
+    if (AEditor.RightGutter.Parts[I] is TSynGutterLineOverview) or
+       (AEditor.RightGutter.Parts[I] is TSynGutterSeparator) then
+      AEditor.RightGutter.Parts[I].Visible := AVisible;
+end;
+
 { THDThemaMinimap }
 
 constructor THDThemaMinimap.Create(AOwner: TComponent);
@@ -122,7 +162,8 @@ begin
   TabStop := False;
   Width := Scale96ToFont(MapWidth);
   Align := alRight;
-  FEditor.RegisterStatusChangedHandler(@EditorStatusChanged, [scTopLine, scLinesInWindow]);
+  FEditor.RegisterStatusChangedHandler(@EditorStatusChanged,
+    [scTopLine, scLinesInWindow, scModified]);
 end;
 
 destructor THDThemaMinimap.Destroy;
@@ -131,107 +172,150 @@ begin
   if not (csDestroying in FEditor.ComponentState) then
   begin
     FEditor.UnRegisterStatusChangedHandler(@EditorStatusChanged);
-    RestoreBands;
+    if FOverviewHidden then
+      ShowOverview(FEditor, True);
   end;
   FBuffer.Free;
   inherited Destroy;
 end;
 
-{ Faixa ao lado da barra de rolagem }
-function FindOverview(AEditor: TSynEdit): TSynGutterLineOverview;
+{ O minimapa mostra tudo o que a faixa mostrava. A IDE a exibe de novo quando aplica as
+  opções do editor. }
+procedure THDThemaMinimap.HideOverview;
 var
-  I: Integer;
-begin
-  for I := 0 to AEditor.RightGutter.Parts.Count - 1 do
-    if AEditor.RightGutter.Parts[I] is TSynGutterLineOverview then
-      Exit(TSynGutterLineOverview(AEditor.RightGutter.Parts[I]));
-  Result := nil;
-end;
-
-{ Seções da unit (interface, implementation...). A classe é interna da IDE: só dá para
-  reconhecê-la pelo nome. }
-function IsSectionBand(AProvider: TSynGutterLineOverviewProvider): Boolean;
-begin
-  Result := AProvider.ClassNameIs('TIDESynGutterLOvProviderPascal');
-end;
-
-{ As seções ocupam blocos inteiros; assim cada uma vira só uma linha }
-procedure SetSectionsAsLines(AProvider: TSynGutterLineOverviewProvider; AValue: Boolean);
-var
-  OldHeight: Integer;
-begin
-  if not IsPublishedProp(AProvider, 'SingleLine') or
-     (GetOrdProp(AProvider, 'SingleLine') = Ord(AValue)) then
-    Exit;
-  SetOrdProp(AProvider, 'SingleLine', Ord(AValue));
-  // A IDE só recalcula onde cada seção termina quando a altura muda
-  OldHeight := AProvider.Height;
-  AProvider.Height := OldHeight + 1;
-  AProvider.Height := OldHeight;
-end;
-
-procedure HideBand(AProvider: TSynGutterLineOverviewProvider; ABackground: TColor;
-  var ABand: THiddenBand);
-begin
-  // A IDE devolve a cor dela quando aplica as opções do editor
-  if not ABand.Hidden or (AProvider.Color <> ABand.HiddenColor) then
-    ABand.IDEColor := AProvider.Color;
-  ABand.Hidden := True;
-  ABand.HiddenColor := ABackground;
-  AProvider.Color := ABackground;
-end;
-
-procedure RestoreBand(AProvider: TSynGutterLineOverviewProvider; var ABand: THiddenBand);
-begin
-  if ABand.Hidden and (AProvider.Color = ABand.HiddenColor) then
-    AProvider.Color := ABand.IDEColor;
-  ABand.Hidden := False;
-end;
-
-{ Ao lado do minimapa, os blocos cinza da faixa (trecho visível e seções da unit)
-  parecem outra barra de rolagem. Ficam só as linhas modificadas e os marcadores. }
-procedure THDThemaMinimap.HideBands;
-var
-  I: Integer;
   Overview: TSynGutterLineOverview;
-  Provider: TSynGutterLineOverviewProvider;
 begin
   Overview := FindOverview(FEditor);
-  if Overview = nil then
+  if (Overview = nil) or not Overview.Visible then
     Exit;
-  for I := 0 to Overview.Providers.Count - 1 do
+  ShowOverview(FEditor, False);
+  FOverviewHidden := True;
+end;
+
+{ Muda quando uma marca é criada, removida, movida ou troca de estado }
+function THDThemaMinimap.MarksStamp: QWord;
+var
+  I: Integer;
+  Mark: TSynEditMark;
+begin
+  Result := FEditor.Marks.Count;
+  {$push}{$Q-}{$R-}
+  for I := 0 to FEditor.Marks.Count - 1 do
   begin
-    Provider := Overview.Providers[I];
-    if Provider is TSynGutterLOvProviderCurrentPage then
-      HideBand(Provider, Overview.MarkupInfo.Background, FPageBand)
-    else if IsSectionBand(Provider) then
+    Mark := FEditor.Marks[I];
+    Result := Result * 31 + QWord(Mark.Line) * 4096 + QWord(Mark.ImageIndex) * 2 +
+      QWord(Ord(Mark.Visible));
+  end;
+  {$pop}
+end;
+
+{ Cores das linhas modificadas e das marcas. São as da faixa da IDE, que continua a
+  calculá-las mesmo escondida. }
+procedure THDThemaMinimap.ReadMarks;
+var
+  I, Count, Priority: Integer;
+  Overview: TSynGutterLineOverview;
+  Provider: TSynGutterLineOverviewProvider;
+  MarkProvider: TSynGutterLOvProviderBookmarks;
+  Mark: TSynEditMark;
+begin
+  FUnsavedColor := clYellow;
+  FSavedColor := clLime;
+  MarkProvider := nil;
+  Overview := FindOverview(FEditor);
+  if Overview <> nil then
+    for I := 0 to Overview.Providers.Count - 1 do
     begin
-      SetSectionsAsLines(Provider, True);
-      HideBand(Provider, Overview.MarkupInfo.Background, FSectionBand);
+      Provider := Overview.Providers[I];
+      if Provider is TSynGutterLOvProviderModifiedLines then
+      begin
+        FUnsavedColor := Provider.Color;
+        FSavedColor := TSynGutterLOvProviderModifiedLines(Provider).ColorSaved;
+      end
+      else if Provider is TSynGutterLOvProviderBookmarks then
+        MarkProvider := TSynGutterLOvProviderBookmarks(Provider);
     end;
+
+  FMarksStamp := MarksStamp;
+  Count := 0;
+  SetLength(FMarks, FEditor.Marks.Count);
+  for I := 0 to FEditor.Marks.Count - 1 do
+  begin
+    Mark := FEditor.Marks[I];
+    if not Mark.Visible or (Mark.Line < 1) or (Mark.Line > FLineCount) then
+      Continue;
+    Priority := 0;
+    FMarks[Count].Line := Mark.Line;
+    FMarks[Count].Color := BookmarkColor;
+    if (MarkProvider <> nil) and not Mark.IsBookmark then
+    begin
+      FMarks[Count].Color := MarkProvider.Color;
+      TMarksAccess(MarkProvider).AdjustColorForMark(Mark, FMarks[Count].Color, Priority);
+    end;
+    FMarks[Count].Priority := Priority;
+    Inc(Count);
+  end;
+  SetLength(FMarks, Count);
+end;
+
+{ Cor da marca mais importante da linha, ou clNone }
+function THDThemaMinimap.MarkColor(ALine: Integer): TColor;
+var
+  I, Best: Integer;
+begin
+  Result := clNone;
+  Best := Low(Integer);
+  for I := 0 to High(FMarks) do
+    if (FMarks[I].Line = ALine) and (FMarks[I].Priority >= Best) then
+    begin
+      Best := FMarks[I].Priority;
+      Result := FMarks[I].Color;
+    end;
+end;
+
+function THDThemaMinimap.ModifiedColor(ALine: Integer): TColor;
+begin
+  case FEditor.GetLineState(ALine - 1) of
+    slsUnsaved: Result := FUnsavedColor;
+    slsSaved: Result := FSavedColor;
+  else
+    Result := clNone;
   end;
 end;
 
-procedure THDThemaMinimap.RestoreBands;
+{ O arquivo não cabe inteiro: a coluna da direita mostra as marcas dele todo }
+function THDThemaMinimap.HasRuler: Boolean;
+begin
+  Result := FEditor.Lines.Count > ClientHeight div RowHeight;
+end;
+
+function THDThemaMinimap.RulerLeft: Integer;
+begin
+  Result := ClientWidth - Scale96ToFont(MapRulerWidth);
+end;
+
+procedure THDThemaMinimap.DrawRuler;
 var
   I: Integer;
-  Overview: TSynGutterLineOverview;
-  Provider: TSynGutterLineOverviewProvider;
-begin
-  Overview := FindOverview(FEditor);
-  if Overview = nil then
-    Exit;
-  for I := 0 to Overview.Providers.Count - 1 do
+
+  procedure DrawAt(ALine: Integer; AColor: TColor; ALeft, AHeight: Integer);
+  var
+    Y: Integer;
   begin
-    Provider := Overview.Providers[I];
-    if Provider is TSynGutterLOvProviderCurrentPage then
-      RestoreBand(Provider, FPageBand)
-    else if IsSectionBand(Provider) then
-    begin
-      RestoreBand(Provider, FSectionBand);
-      SetSectionsAsLines(Provider, False);
-    end;
+    if AColor = clNone then
+      Exit;
+    Y := Min(Int64(ALine - 1) * FBuffer.Height div FLineCount, FBuffer.Height - AHeight);
+    FBuffer.Canvas.Brush.Color := AColor;
+    FBuffer.Canvas.FillRect(ALeft, Y, FBuffer.Width, Y + AHeight);
   end;
+
+begin
+  FBuffer.Canvas.Brush.Color := FBackground;
+  FBuffer.Canvas.FillRect(RulerLeft, 0, FBuffer.Width, FBuffer.Height);
+  for I := 1 to FLineCount do
+    DrawAt(I, ModifiedColor(I), (RulerLeft + FBuffer.Width) div 2, 2);
+  for I := 0 to High(FMarks) do
+    DrawAt(FMarks[I].Line, FMarks[I].Color, RulerLeft, RowHeight);
 end;
 
 procedure THDThemaMinimap.EditorStatusChanged(Sender: TObject; Changes: TSynStatusChanges);
@@ -250,11 +334,12 @@ var
 begin
   if Parent <> FEditor.Parent then
     Parent := FEditor.Parent;
-  HideBands;
+  HideOverview;
   if (Parent = nil) or not IsVisible then
     Exit;
   NeedPaint := (FTextStamp <> FEditor.ChangeStamp) or (FLineCount <> FEditor.Lines.Count) or
-    (FHighlighter <> FEditor.Highlighter) or (FBackground <> FEditor.Color);
+    (FHighlighter <> FEditor.Highlighter) or (FBackground <> FEditor.Color) or
+    (FMarksStamp <> MarksStamp);
   if not NeedPaint and FScanPending and (FHighlighter <> nil) then
   begin
     FHighlighter.CurrentLines := TEditorAccess(FEditor).TextView;
@@ -334,7 +419,7 @@ var
   TextColor: TColor;
   Attri: TSynHighlighterAttributes;
 begin
-  Column := 2;
+  Column := 5; // depois da barra das linhas modificadas
   if not AUseColors then
   begin
     DrawText(TEditorAccess(FEditor).TextView[ALine - 1],
@@ -358,7 +443,7 @@ end;
 procedure THDThemaMinimap.Paint;
 var
   Line, Y, First, TopVisible, BottomVisible: Integer;
-  ViewColor, Back: TColor;
+  ViewColor, Back, LineColor: TColor;
   UseColors: Boolean;
 begin
   if (ClientWidth <= 0) or (ClientHeight <= 0) then
@@ -383,6 +468,7 @@ begin
     end;
 
     // Trecho que está na tela. Linhas dobradas ou quebradas já entram na conta.
+    ReadMarks;
     First := FirstLine;
     TopVisible := FEditor.TopLine;
     BottomVisible := FEditor.ScreenXYToTextXY(Point(1, Max(1, FEditor.LinesInWindow))).Y;
@@ -398,10 +484,25 @@ begin
       Back := FBackground;
       if (Line >= TopVisible) and (Line <= BottomVisible) then
         Back := ViewColor;
+      LineColor := MarkColor(Line);
+      if LineColor <> clNone then
+      begin
+        Back := Blend(LineColor, Back, 60);
+        FBuffer.Canvas.Brush.Color := Back;
+        FBuffer.Canvas.FillRect(0, Y, FBuffer.Width, Y + RowHeight);
+      end;
       DrawLine(Line, Y, UseColors, Back);
+      LineColor := ModifiedColor(Line);
+      if LineColor <> clNone then
+      begin
+        FBuffer.Canvas.Brush.Color := LineColor;
+        FBuffer.Canvas.FillRect(0, Y, Scale96ToFont(MapBarWidth), Y + RowHeight);
+      end;
       Inc(Line);
       Inc(Y, RowHeight);
     end;
+    if HasRuler then
+      DrawRuler;
   end;
   Canvas.Draw(0, 0, FBuffer);
 end;
@@ -413,7 +514,10 @@ begin
   inherited MouseDown(Button, Shift, X, Y);
   if (Button <> mbLeft) or not EditorReady then
     Exit;
-  Line := FirstLine + Y div RowHeight;
+  if HasRuler and (X >= RulerLeft) then
+    Line := EnsureRange(1 + Int64(Y) * FEditor.Lines.Count div ClientHeight, 1, FEditor.Lines.Count)
+  else
+    Line := FirstLine + Y div RowHeight;
   BottomVisible := FEditor.ScreenXYToTextXY(Point(1, Max(1, FEditor.LinesInWindow))).Y;
   // Fora do trecho visível, leva o editor até a linha clicada
   if (Line < FEditor.TopLine) or (Line > BottomVisible) then

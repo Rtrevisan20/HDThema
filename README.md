@@ -42,7 +42,8 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 ### Minimapa
 
 - Mostra o arquivo em miniatura à direita do editor, com as cores do destaque de sintaxe e o trecho visível marcado. Clique ou arraste para navegar. Vem desligado.
-- Com ele ligado, a faixa ao lado da barra de rolagem deixa de mostrar o trecho visível e as seções da unit, e continua mostrando linhas modificadas e marcadores.
+- Mostra também as linhas modificadas, os marcadores e os pontos de parada. Em arquivos que não cabem inteiros, a borda direita mostra essas marcas do arquivo todo.
+- Com ele ligado, a faixa de visão geral da IDE, ao lado da barra de rolagem, fica escondida.
 
 ### Cores do autocompletar
 
