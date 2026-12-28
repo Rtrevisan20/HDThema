@@ -9,7 +9,7 @@ unit HDThemaOptionsFrame;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, Dialogs,
+  Classes, SysUtils, Forms, Controls, StdCtrls, Spin, Dialogs,
   IDEOptionsIntf, IDEOptEditorIntf, IDEDialogs,
   HDThemaModel, HDThemaOptions, HDThemaController, HDThemaLigatures;
 
@@ -33,11 +33,27 @@ resourcestring
 
 type
   THDThemaOptionsFrame = class(TAbstractIDEOptionsEditor)
+    grpTema: TGroupBox;
     lblTema: TLabel;
     cmbTema: TComboBox;
-    btnRestaurar: TButton;
+    lblAviso: TLabel;
+    grpEditor: TGroupBox;
+    chkFonteEditor: TCheckBox;
+    cmbFonteEditor: TComboBox;
+    spnFonteEditor: TSpinEdit;
+    lblCursor: TLabel;
+    cmbCursor: TComboBox;
+    lblEspessura: TLabel;
+    spnEspessura: TSpinEdit;
     chkLigaturas: TCheckBox;
     chkQuebraLinha: TCheckBox;
+    grpPaineis: TGroupBox;
+    chkFontePaineis: TCheckBox;
+    cmbFontePaineis: TComboBox;
+    spnFontePaineis: TSpinEdit;
+    btnRestaurar: TButton;
+  private
+    procedure ShowCustomization;
   public
     function GetTitle: String; override;
     procedure Setup(ADialog: TAbstractOptionsEditorDialog); override;
@@ -48,6 +64,8 @@ type
     class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
   published
     procedure btnRestaurarClick(Sender: TObject);
+    // Habilita só os campos que valem para as opções marcadas
+    procedure UpdateEnabled(Sender: TObject);
   end;
 
 implementation
@@ -62,6 +80,40 @@ end;
 procedure THDThemaOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
 begin
   cmbTema.Items.CommaText := 'Dark,Light';
+  // Na ordem de THDThemaCaretShape
+  cmbCursor.Items.CommaText := '"Linha vertical",Bloco,"Meio bloco",Sublinhado';
+  cmbFonteEditor.Items.Assign(Screen.Fonts);
+  cmbFontePaineis.Items.Assign(Screen.Fonts);
+  spnFonteEditor.MinValue := HDThemaMinFontSize;
+  spnFonteEditor.MaxValue := HDThemaMaxFontSize;
+  spnFontePaineis.MinValue := HDThemaMinFontSize;
+  spnFontePaineis.MaxValue := HDThemaMaxFontSize;
+  spnEspessura.MinValue := HDThemaMinCaretWidth;
+  spnEspessura.MaxValue := HDThemaMaxCaretWidth;
+end;
+
+procedure THDThemaOptionsFrame.UpdateEnabled(Sender: TObject);
+begin
+  cmbFonteEditor.Enabled := chkFonteEditor.Checked;
+  spnFonteEditor.Enabled := chkFonteEditor.Checked;
+  cmbFontePaineis.Enabled := chkFontePaineis.Checked;
+  spnFontePaineis.Enabled := chkFontePaineis.Checked;
+  lblEspessura.Enabled := cmbCursor.ItemIndex = Ord(csLine);
+  spnEspessura.Enabled := lblEspessura.Enabled;
+end;
+
+procedure THDThemaOptionsFrame.ShowCustomization;
+begin
+  chkFonteEditor.Checked := HDThemaOpt.EditorFontEnabled;
+  cmbFonteEditor.Text := HDThemaOpt.EditorFontName;
+  spnFonteEditor.Value := HDThemaOpt.EditorFontSize;
+  cmbCursor.ItemIndex := Ord(HDThemaOpt.CaretShape);
+  spnEspessura.Value := HDThemaOpt.CaretWidth;
+  chkQuebraLinha.Checked := HDThemaOpt.LineWrapEnabled;
+  chkFontePaineis.Checked := HDThemaOpt.PanelFontEnabled;
+  cmbFontePaineis.Text := HDThemaOpt.PanelFontName;
+  spnFontePaineis.Value := HDThemaOpt.PanelFontSize;
+  UpdateEnabled(nil);
 end;
 
 procedure THDThemaOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
@@ -76,9 +128,21 @@ begin
     HDThemaOpt.ThemeMode := ttDark
   else
     HDThemaOpt.ThemeMode := ttLight;
-  // Aplicada pelo Controller nos editores abertos, sem reiniciar a IDE
+  // Aplicadas pelo Controller nas janelas abertas, sem reiniciar a IDE
   HDThemaOpt.LineWrapEnabled := chkQuebraLinha.Checked;
+  HDThemaOpt.EditorFontEnabled := chkFonteEditor.Checked;
+  if Trim(cmbFonteEditor.Text) <> '' then
+    HDThemaOpt.EditorFontName := Trim(cmbFonteEditor.Text);
+  HDThemaOpt.EditorFontSize := spnFonteEditor.Value;
+  if cmbCursor.ItemIndex >= 0 then
+    HDThemaOpt.CaretShape := THDThemaCaretShape(cmbCursor.ItemIndex);
+  HDThemaOpt.CaretWidth := spnEspessura.Value;
+  HDThemaOpt.PanelFontEnabled := chkFontePaineis.Checked;
+  if Trim(cmbFontePaineis.Text) <> '' then
+    HDThemaOpt.PanelFontName := Trim(cmbFontePaineis.Text);
+  HDThemaOpt.PanelFontSize := spnFontePaineis.Value;
   HDThemaOpt.Save;
+  HDThemaCtrl.RefreshLook;
   // Aplica SEMPRE — mesmo sem mudança, garante que o tema seja pintado.
   HDThemaCtrl.ChangeTheme(HDThemaOpt.ThemeMode);
   // Aplica o esquema do editor conforme o tema da IDE
@@ -114,7 +178,7 @@ begin
     cmbTema.ItemIndex := 1;
   // Ligaduras: estado real = conteúdo do synedit.lpk
   chkLigaturas.Checked := GetHDThemaLigaturesEnabled;
-  chkQuebraLinha.Checked := HDThemaOpt.LineWrapEnabled;
+  ShowCustomization;
 end;
 
 class function THDThemaOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
@@ -127,8 +191,6 @@ begin
   // Remove as cores/fontes que o HDThema aplicou e volta a IDE ao padrão.
   // Efeito completo após reiniciar a IDE. (As fontes instaladas no
   // Windows permanecem — são arquivos de usuário.)
-  // Desmarca antes: o OK do diálogo grava o que estiver na tela
-  chkQuebraLinha.Checked := False;
   if GetHDThemaLigaturesEnabled then
   begin
     SetHDThemaLigaturesEnabled(False); // remove -dWINDOWS_LIGATURE do synedit.lpk
@@ -136,11 +198,14 @@ begin
     // a IDE — oferece o rebuild (o reinício vale para o tema também)
     HDThemaCtrl.RestoreIDESettings;
     cmbTema.ItemIndex := 1; // Light
+    chkLigaturas.Checked := False;
+    ShowCustomization; // o OK do diálogo grava o que estiver na tela
     AskRebuildForLigatures;
     Exit;
   end;
   HDThemaCtrl.RestoreIDESettings;
   cmbTema.ItemIndex := 1; // Light
+  ShowCustomization; // o OK do diálogo grava o que estiver na tela
 end;
 
 end.

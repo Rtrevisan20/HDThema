@@ -32,7 +32,16 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 ### Fonte do editor
 
 - Instala a família **JetBrains Mono** (16 variações) só para o seu usuário do Windows, sem precisar de administrador.
-- Usa **JetBrains Mono Light, tamanho 13**, em todos os editores abertos, tanto no Dark quanto no Light.
+- Usa **JetBrains Mono Light, tamanho 13**, em todos os editores abertos, no Dark e no Light. Você pode escolher outra fonte e outro tamanho, ou desligar a opção e usar a fonte das opções da IDE.
+- O zoom do editor (Ctrl + roda do mouse) é respeitado.
+
+### Cursor do editor
+
+- Formato: linha vertical, bloco, meio bloco ou sublinhado. A linha vertical pode ter de 1 a 8 pixels de espessura.
+
+### Fonte dos painéis
+
+- Fonte e tamanho da janela Mensagens e do Inspetor de Objetos, que a IDE não deixa mudar. Vem desligada.
 
 ### Ligaduras
 
@@ -46,7 +55,7 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 
 ### Restaurar padrões
 
-- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor, ligaduras e quebra de linha.
+- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor, ligaduras, quebra de linha, cursor e fonte dos painéis.
 
 ## Requisitos
 
@@ -70,8 +79,11 @@ Abra **Ferramentas → Opções → Ambiente → HDTemas**. A página está em p
 | Opção | O que faz | Quando vale |
 |---|---|---|
 | **Tema** | Alterna entre Dark e Light | Parte na hora, o restante ao reiniciar a IDE |
+| **Usar esta fonte no editor** | Escolhe a fonte e o tamanho do editor | Na hora |
+| **Cursor** e **Espessura** | Mudam o formato e a espessura do cursor | Na hora |
 | **Ligaduras no editor** | Liga ou desliga as ligaduras | Depois de reconstruir e reiniciar a IDE |
 | **Quebrar linhas na margem direita do editor** | Liga ou desliga a quebra visual de linha | Na hora |
+| **Usar esta fonte em Mensagens e no Inspetor de Objetos** | Escolhe a fonte e o tamanho desses painéis | Na hora |
 | **Restaurar padroes da IDE** | Desfaz as mudanças do HDThema | Ao reiniciar a IDE. Com ligaduras ligadas, também é preciso reconstruí-la |
 
 ### Sobre as ligaduras
@@ -89,7 +101,7 @@ Você precisa ter permissão de escrita na pasta do Lazarus. Se recusar a recons
 1. Em **Ferramentas → Opções → Ambiente → HDTemas**, clique em **Restaurar padroes da IDE**. Faça isso **antes** de desinstalar, porque a página some junto com o pacote.
 2. Vá em **Pacote → Instalar/Desinstalar pacotes**, remova o `HDThema` e reconstrua a IDE.
 
-Se você mantiver o pacote instalado, o HDThema só volta a aplicar a fonte JetBrains Mono quando você escolher o tema Dark de novo. As fontes instaladas no Windows permanecem e podem ser removidas em **Configurações → Personalização → Fontes**.
+Se você mantiver o pacote instalado, o HDThema só volta a aplicar a fonte do editor quando você marcar **Usar esta fonte no editor** de novo. As fontes instaladas no Windows permanecem e podem ser removidas em **Configurações → Personalização → Fontes**.
 
 ## Solução de problemas
 
@@ -106,7 +118,7 @@ O código segue o padrão MVC:
 |---|---|
 | `src/HDThemaReg.pas` | Registro na IDE e aplicação do tema na abertura |
 | `src/Model` | Paletas, opções salvas, esquema do editor, fontes e ligaduras |
-| `src/View` | Página de opções, acabamento dos controles, estilo das dicas e quebra de linha |
+| `src/View` | Página de opções, acabamento dos controles, estilo das dicas, fontes, cursor e quebra de linha |
 | `src/Controller` | Aplicação do tema e reconstrução da IDE |
 | `font` | Fontes JetBrains Mono |
 

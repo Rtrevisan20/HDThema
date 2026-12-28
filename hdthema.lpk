@@ -85,6 +85,11 @@
         <AddToUsesPkgSection Value="False"/>
         <UnitName Value="HDThemaLineWrap"/>
       </Item>
+      <Item>
+        <Filename Value="src\View\HDThemaLook.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="HDThemaLook"/>
+      </Item>
     </Files>
     <RequiredPkgs>
       <Item>

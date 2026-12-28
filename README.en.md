@@ -32,7 +32,16 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 ### Editor font
 
 - Installs the **JetBrains Mono** family (16 styles) for your Windows user only, with no administrator rights needed.
-- Uses **JetBrains Mono Light, size 13**, in every open editor, in both Dark and Light.
+- Uses **JetBrains Mono Light, size 13**, in every open editor, in both Dark and Light. You can choose another font and size, or turn the option off to use the font from the IDE options.
+- Editor zoom (Ctrl + mouse wheel) is respected.
+
+### Editor caret
+
+- Shape: vertical line, block, half block or underline. The vertical line can be 1 to 8 pixels wide.
+
+### Panel font
+
+- Font and size for the Messages window and the Object Inspector, which the IDE does not let you change. Off by default.
 
 ### Ligatures
 
@@ -46,7 +55,7 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 
 ### Restore defaults
 
-- One button undoes the HDThema changes: theme, color scheme, editor font, ligatures and line wrap.
+- One button undoes the HDThema changes: theme, color scheme, editor font, ligatures, line wrap, caret and panel font.
 
 ## Requirements
 
@@ -70,8 +79,11 @@ Open **Tools → Options → Environment → HDTemas**. The page itself is in Po
 | Option | What it does | When it takes effect |
 |---|---|---|
 | **Tema** (Theme) | Switches between Dark and Light | Partly right away, the rest after restarting the IDE |
+| **Usar esta fonte no editor** (Use this font in the editor) | Sets the editor font and size | Right away |
+| **Cursor** and **Espessura** (Caret and width) | Change the caret shape and width | Right away |
 | **Ligaduras no editor** (Editor ligatures) | Turns ligatures on or off | After rebuilding and restarting the IDE |
 | **Quebrar linhas na margem direita do editor** (Wrap lines at the right margin) | Turns visual line wrap on or off | Right away |
+| **Usar esta fonte em Mensagens e no Inspetor de Objetos** (Use this font in Messages and the Object Inspector) | Sets the font and size of those panels | Right away |
 | **Restaurar padroes da IDE** (Restore IDE defaults) | Undoes the HDThema changes | After restarting the IDE. If ligatures are on, it must also be rebuilt |
 
 ### About ligatures
@@ -89,7 +101,7 @@ You need write access to the Lazarus folder. If you decline the rebuild, the cha
 1. In **Tools → Options → Environment → HDTemas**, click **Restaurar padroes da IDE**. Do this **before** uninstalling, because the page goes away with the package.
 2. Go to **Package → Install/Uninstall Packages**, remove `HDThema` and rebuild the IDE.
 
-If you keep the package installed, HDThema only applies the JetBrains Mono font again once you choose the Dark theme. The fonts installed in Windows remain and can be removed in **Settings → Personalization → Fonts**.
+If you keep the package installed, HDThema only applies the editor font again once you check **Usar esta fonte no editor**. The fonts installed in Windows remain and can be removed in **Settings → Personalization → Fonts**.
 
 ## Troubleshooting
 
@@ -106,7 +118,7 @@ The code follows the MVC pattern:
 |---|---|
 | `src/HDThemaReg.pas` | IDE registration and applying the theme at startup |
 | `src/Model` | Palettes, saved options, editor scheme, fonts and ligatures |
-| `src/View` | Options page, control finishing, hint style and line wrap |
+| `src/View` | Options page, control finishing, hint style, fonts, caret and line wrap |
 | `src/Controller` | Applying the theme and rebuilding the IDE |
 | `font` | JetBrains Mono fonts |
 

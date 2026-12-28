@@ -78,7 +78,7 @@ implementation
 }
 
 const
-  HDThemaSchemeLines: array[0..243] of string = (
+  HDThemaSchemeLines: array[0..244] of string = (
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<CONFIG>',
   '  <Lazarus>',
@@ -91,6 +91,7 @@ const
   // ---------- Cores globais do editor ----------
   '          <ahaDefault Background="3288877" Foreground="16776954"/>',
   '          <ahaLineNumber Background="3288877" Foreground="8750469"/>',
+  '          <ahaGutterNumberCurrentLine Background="3288877" Foreground="16764262"/>',
   '          <ahaGutter Background="3288877"/>',
   '          <ahaGutterSeparator Background="3288877" Foreground="8750469"/>',
   '          <ahaCodeFoldingTree Background="3288877" Foreground="6644578"/>',

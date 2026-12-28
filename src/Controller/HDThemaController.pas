@@ -6,10 +6,11 @@ interface
 
 uses
   Classes, SysUtils, Controls, Graphics, Forms, Dialogs, SrcEditorIntf,
-  IDECommands, IDEDialogs, LazIDEIntf,
-  SynEdit, SynGutter, SynGutterLineOverview,
+  ObjectInspector,
+  IDECommands, IDEDialogs, LazIDEIntf, IDEMsgIntf, FormEditingIntf,
+  SynEdit, SynEditPointClasses, SynGutter, SynGutterLineOverview,
   HDThemaModel, HDThemaDarkColors, HDThemaOptions, HDThemaEditorScheme,
-  HDThemaFonts, HDThemaControls, HDThemaLineWrap, uMetaDarkStyle, uDarkStyleParams;
+  HDThemaFonts, HDThemaControls, HDThemaLineWrap, HDThemaLook, uMetaDarkStyle, uDarkStyleParams;
 
 type
   THDThemaController = class
@@ -23,13 +24,20 @@ type
     FRebuildInProgress: Boolean; // rebuild já disparado
     FRebuildSuccess: Boolean;   // resultado do último rebuild
     FLineWrapFailed: Boolean;   // não tenta de novo nesta sessão
+    FLook: THDThemaEditorLook;  // fonte e cursor dos editores
+    FLookFailed: Boolean;
+    FPanelFontApplied: Boolean;
+    FIDEOptionsOpen: Boolean;
     procedure ApplyThemeToIDE(APalette: TColorPalette);
     procedure PaintControl(AControl: TControl; const APalette: TColorPalette);
     procedure FixBlueControls(AControl: TControl);
-    procedure ApplyEditorFontLive;
+    procedure ApplyLookLive;
+    procedure ApplyEditorLookLive;
+    procedure ApplyPanelFontLive;
     procedure ApplyRightGutterColorsLive;
     procedure ApplyLineWrapLive;
     function HasVisibleModalForm: Boolean;
+    function IsIDEOptionsOpen: Boolean;
     procedure DoStartIDERebuild(AData: PtrInt);
     procedure DoShowRebuildResult(AData: PtrInt);
     procedure DoRestartIDE;
@@ -42,6 +50,7 @@ type
     procedure ApplyWidgetsetTheme(ATheme: TThemeType);
     procedure ApplyEditorScheme(ATheme: TThemeType);
     procedure RestoreIDESettings;
+    procedure RefreshLook;
     procedure RequestIDERebuild;
     procedure HandleFormVisible(Sender: TObject; Form: TCustomForm);
     procedure HandleIdleFixBlue(Sender: TObject; var Done: Boolean);
@@ -201,13 +210,6 @@ procedure THDThemaController.ApplyEditorScheme(ATheme: TThemeType);
 begin
   if ATheme = ttDark then
   begin
-    // Fonte do editor volta a ser aplicada ao vivo
-    FFontResetPending := False;
-    if not HDThemaOpt.EditorFontEnabled then
-    begin
-      HDThemaOpt.EditorFontEnabled := True;
-      HDThemaOpt.Save;
-    end;
     // Garante o esquema instalado e seleciona-o para todas as linguagens
     EnsureHDThemaEditorSchemeInstalled;
     // Na primeira aplicação, guarda o esquema que estava ativo antes
@@ -268,8 +270,8 @@ begin
     InstallHDThemaFonts;
   end;
 
-  // Fonte do editor AO VIVO: cobre também editores de novas abas
-  ApplyEditorFontLive;
+  // Fontes e cursor AO VIVO: cobre também editores de novas abas
+  ApplyLookLive;
 
   // Faixa de visão geral, ao lado da barra de rolagem do editor
   ApplyRightGutterColorsLive;
@@ -289,29 +291,98 @@ begin
     end;
 end;
 
-procedure THDThemaController.ApplyEditorFontLive;
+procedure THDThemaController.RefreshLook;
+const
+  Shapes: array[THDThemaCaretShape] of TSynCaretType =
+    (ctVerticalLine, ctBlock, ctHalfBlock, ctHorizontalLine);
+begin
+  if HDThemaOpt = nil then
+    Exit;
+  Inc(FLook.Version);
+  FLook.FontEnabled := HDThemaOpt.EditorFontEnabled;
+  FLook.FontName := HDThemaOpt.EditorFontName;
+  FLook.FontSize := HDThemaOpt.EditorFontSize;
+  FLook.CaretShape := Shapes[HDThemaOpt.CaretShape];
+  FLook.CaretWidth := HDThemaOpt.CaretWidth;
+  if FLook.FontEnabled then
+    FFontResetPending := False
+  else
+    GetIDEEditorFont(FLook.IDEFontName, FLook.IDEFontSize);
+end;
+
+function THDThemaController.IsIDEOptionsOpen: Boolean;
+var
+  I: Integer;
+begin
+  for I := 0 to Screen.FormCount - 1 do
+    if Screen.Forms[I].ClassNameIs('TIDEOptionsDialog') and Screen.Forms[I].Visible then
+      Exit(True);
+  Result := False;
+end;
+
+procedure THDThemaController.ApplyLookLive;
+var
+  OptionsOpen: Boolean;
+begin
+  if FLookFailed or (HDThemaOpt = nil) then
+    Exit;
+  try
+    // O OK das opções faz a IDE reaplicar a fonte dela em todos os editores
+    OptionsOpen := IsIDEOptionsOpen;
+    if (FLook.Version = 0) or (FIDEOptionsOpen and not OptionsOpen) then
+      RefreshLook;
+    FIDEOptionsOpen := OptionsOpen;
+    ApplyEditorLookLive;
+    ApplyPanelFontLive;
+  except
+    on E: Exception do
+    begin
+      FLookFailed := True;
+      HDLog('Fontes e cursor: ERRO - ' + E.ClassName + ': ' + E.Message);
+    end;
+  end;
+end;
+
+procedure THDThemaController.ApplyEditorLookLive;
 var
   I: Integer;
   Ed: TSourceEditorInterface;
 begin
-  if (HDThemaOpt = nil) or (not HDThemaOpt.EditorFontEnabled) or
-     (SourceEditorManagerIntf = nil) then
+  if SourceEditorManagerIntf = nil then
     Exit;
-  // A IDE NÃO relê editoroptions.xml durante a sessão — e o OK do
-  // diálogo de Opções regrava o arquivo com o estado em memória.
-  // Por isso a fonte é aplicada ao vivo em cada editor aberto.
   for I := 0 to SourceEditorManagerIntf.SourceEditorCount - 1 do
   begin
     Ed := SourceEditorManagerIntf.SourceEditors[I];
-    if (Ed <> nil) and (Ed.EditorControl <> nil) then
-      with THDThemaControlHack(TControl(Ed.EditorControl)) do
-      begin
-        if Font.Name <> HDThemaEditorFontName then
-          Font.Name := HDThemaEditorFontName;
-        if Font.Size <> HDThemaEditorFontSize then
-          Font.Size := HDThemaEditorFontSize;
-      end;
+    if (Ed <> nil) and (Ed.EditorControl is TSynEdit) then
+      ApplyHDThemaEditorLook(TSynEdit(Ed.EditorControl), FLook);
   end;
+end;
+
+procedure THDThemaController.ApplyPanelFontLive;
+var
+  FontName: String;
+  FontSize: Integer;
+  Inspector: TObjectInspectorDlg;
+begin
+  // Sem a opção, só mexe nos painéis para desfazer o que foi aplicado
+  if not (HDThemaOpt.PanelFontEnabled or FPanelFontApplied) then
+    Exit;
+  if HDThemaOpt.PanelFontEnabled then
+  begin
+    FontName := HDThemaOpt.PanelFontName;
+    FontSize := HDThemaOpt.PanelFontSize;
+  end
+  else
+  begin
+    FontName := HDThemaSystemFontName;
+    FontSize := HDThemaSystemFontSize;
+  end;
+  SetHDThemaMessagesFont(IDEMessagesWindow, FontName, FontSize);
+  Inspector := nil;
+  if FormEditingHook <> nil then
+    Inspector := FormEditingHook.GetCurrentObjectInspector;
+  SetHDThemaInspectorFont(Inspector, FontName, FontSize);
+  FPanelFontApplied := HDThemaOpt.PanelFontEnabled;
 end;
 
 procedure THDThemaController.ApplyRightGutterColorsLive;
@@ -424,9 +495,9 @@ begin
   begin
     HDThemaOpt.ThemeMode := ttLight;
     HDThemaOpt.FallbackEditorScheme := 'Default';
-    HDThemaOpt.EditorFontEnabled := False;
-    HDThemaOpt.LineWrapEnabled := False;
+    HDThemaOpt.ResetCustomization;
     HDThemaOpt.Save;
+    RefreshLook;
   end;
   // Repinta agora (feedback imediato); o resto aplica ao reiniciar
   ChangeTheme(ttLight);

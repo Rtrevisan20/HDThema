@@ -19,17 +19,17 @@ uses
   Classes, SysUtils,
   LazFileUtils, LazLoggerBase, LazUTF8, FileUtil, LazConf,
   LazConfigStorage, BaseIDEIntf,
-  Registry, PackageIntf, Windows;
+  Registry, PackageIntf, SynEdit, Windows;
 
 const
   HDThemaEditorFontName = 'JetBrains Mono Light';
-  HDThemaEditorFontSize = 13;
 
 procedure HDLog(const AMsg: string);
 procedure CopyHDFile(const Src, Dest: string);
 function GetHDThemaPackageDirectory: string;
 function InstallHDThemaFonts: Boolean;
-procedure ApplyHDThemaEditorFont;
+{ Fonte escolhida nas opções da própria IDE }
+procedure GetIDEEditorFont(out AName: string; out ASize: Integer);
 procedure ResetHDThemaEditorFont;
 
 implementation
@@ -244,31 +244,23 @@ begin
   end;
 end;
 
-procedure ApplyHDThemaEditorFont;
+procedure GetIDEEditorFont(out AName: string; out ASize: Integer);
 var
   Cfg: TConfigStorage;
 begin
+  AName := SynDefaultFontName;
+  ASize := SynDefaultFontSize;
   try
-    // LoadFromDisk=True: preserva todas as demais chaves da IDE
     Cfg := GetIDEConfigStorage('editoroptions.xml', True);
     try
-      // Mesmo caminho que a IDE usa: as propriedades publicadas de
-      // TEditorOptions são gravadas em EditorOptions/Misc/ (WriteObject)
-      Cfg.SetDeleteValue('EditorOptions/Misc/EditorFont',
-        HDThemaEditorFontName, '');
-      Cfg.SetDeleteValue('EditorOptions/Misc/EditorFontSize',
-        HDThemaEditorFontSize, 0);
+      AName := Cfg.GetValue('EditorOptions/Display/EditorFont', AName);
+      ASize := Cfg.GetValue('EditorOptions/Display/EditorFontSize', ASize);
     finally
       Cfg.Free;
     end;
-    HDLog(Format('Fonte do editor gravada: %s %d (aplica no proximo boot)',
-      [HDThemaEditorFontName, HDThemaEditorFontSize]));
   except
     on E: Exception do
-    begin
-      HDLog('Fonte do editor: ERRO - ' + E.Message);
-      DebugLn(['HDThema: erro ao definir fonte do editor: ', E.Message]);
-    end;
+      HDLog('Fonte do editor: ERRO ao ler a da IDE - ' + E.Message);
   end;
 end;
 
@@ -279,7 +271,7 @@ begin
   try
     Cfg := GetIDEConfigStorage('editoroptions.xml', True);
     try
-      // Sem as chaves, a IDE volta ao padrão dela
+      // Chaves gravadas por versões antigas do HDThema; a IDE não as lê
       Cfg.DeleteValue('EditorOptions/Misc/EditorFont');
       Cfg.DeleteValue('EditorOptions/Misc/EditorFontSize');
       // A fonte que a IDE realmente lê fica em Display. Só remove se for a
