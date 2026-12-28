@@ -22,6 +22,8 @@ type
     // False depois de "Restaurar padroes da IDE": o HDThema para de aplicar a
     // fonte do editor, inclusive nas próximas aberturas da IDE
     EditorFontEnabled: Boolean;
+    // Quebra visual de linha na margem direita do editor
+    LineWrapEnabled: Boolean;
     constructor Create;
     // Uma falha de leitura ou gravação vai para o log e não interrompe a IDE
     procedure Load;
@@ -41,6 +43,7 @@ const
   ThemeKey = 'ThemeMode/Value';
   SchemeKey = 'EditorScheme/FallbackValue';
   FontKey = 'EditorFont/Enabled';
+  WrapKey = 'LineWrap/Enabled';
   // Texto gravado no arquivo para o tema Light; qualquer outro valor é Dark
   LightValue = 'Light';
   DarkValue = 'Dark';
@@ -65,6 +68,7 @@ begin
         ThemeMode := ttDark;
       FallbackEditorScheme := Storage.GetValue(SchemeKey, '');
       EditorFontEnabled := Storage.GetValue(FontKey, True);
+      LineWrapEnabled := Storage.GetValue(WrapKey, False);
     finally
       Storage.Free;
     end;
@@ -88,6 +92,7 @@ begin
         Storage.SetValue(ThemeKey, DarkValue);
       Storage.SetValue(SchemeKey, FallbackEditorScheme);
       Storage.SetValue(FontKey, EditorFontEnabled);
+      Storage.SetValue(WrapKey, LineWrapEnabled);
     finally
       Storage.Free;
     end;

@@ -37,6 +37,7 @@ type
     cmbTema: TComboBox;
     btnRestaurar: TButton;
     chkLigaturas: TCheckBox;
+    chkQuebraLinha: TCheckBox;
   public
     function GetTitle: String; override;
     procedure Setup(ADialog: TAbstractOptionsEditorDialog); override;
@@ -75,6 +76,8 @@ begin
     HDThemaOpt.ThemeMode := ttDark
   else
     HDThemaOpt.ThemeMode := ttLight;
+  // Aplicada pelo Controller nos editores abertos, sem reiniciar a IDE
+  HDThemaOpt.LineWrapEnabled := chkQuebraLinha.Checked;
   HDThemaOpt.Save;
   // Aplica SEMPRE — mesmo sem mudança, garante que o tema seja pintado.
   HDThemaCtrl.ChangeTheme(HDThemaOpt.ThemeMode);
@@ -111,6 +114,7 @@ begin
     cmbTema.ItemIndex := 1;
   // Ligaduras: estado real = conteúdo do synedit.lpk
   chkLigaturas.Checked := GetHDThemaLigaturesEnabled;
+  chkQuebraLinha.Checked := HDThemaOpt.LineWrapEnabled;
 end;
 
 class function THDThemaOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
@@ -123,6 +127,8 @@ begin
   // Remove as cores/fontes que o HDThema aplicou e volta a IDE ao padrão.
   // Efeito completo após reiniciar a IDE. (As fontes instaladas no
   // Windows permanecem — são arquivos de usuário.)
+  // Desmarca antes: o OK do diálogo grava o que estiver na tela
+  chkQuebraLinha.Checked := False;
   if GetHDThemaLigaturesEnabled then
   begin
     SetHDThemaLigaturesEnabled(False); // remove -dWINDOWS_LIGATURE do synedit.lpk

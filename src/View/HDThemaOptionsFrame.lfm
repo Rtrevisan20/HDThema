@@ -1,9 +1,9 @@
 object HDThemaOptionsFrame: THDThemaOptionsFrame
   Left = 0
-  Height = 252
+  Height = 330
   Top = 0
   Width = 360
-  ClientHeight = 252
+  ClientHeight = 330
   ClientWidth = 360
   TabOrder = 0
   object lblTema: TLabel
@@ -62,6 +62,23 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
     Top = 212
     Width = 330
     Caption = 'Ao marcar/desmarcar e clicar OK, a propria IDE se reconstroi (com confirmacao) e reinicia para aplicar - e o unico jeito de o SynEdit ser recompilado sem a diretiva.'
+    ParentColor = False
+    WordWrap = True
+  end
+  object chkQuebraLinha: TCheckBox
+    Left = 16
+    Height = 20
+    Top = 264
+    Width = 330
+    Caption = 'Quebrar linhas na margem direita do editor'
+    TabOrder = 3
+  end
+  object lblQuebraLinha: TLabel
+    Left = 16
+    Height = 30
+    Top = 288
+    Width = 330
+    Caption = 'So visual: o arquivo nao muda. A coluna e a da margem direita das opcoes do editor.'
     ParentColor = False
     WordWrap = True
   end

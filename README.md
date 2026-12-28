@@ -39,9 +39,14 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 - Uma caixa de seleção liga ou desliga as ligaduras, que mostram sequências como `=>`, `<>` e `->` como um símbolo só.
 - O plugin se oferece para reconstruir a IDE e reiniciá-la no final.
 
+### Quebra de linha
+
+- Uma caixa de seleção quebra as linhas longas na margem direita do editor, ou na largura da janela se ela for mais estreita.
+- A quebra é só visual: o arquivo não muda e a numeração continua a das linhas reais.
+
 ### Restaurar padrões
 
-- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor e ligaduras.
+- Um botão desfaz as mudanças do HDThema: tema, esquema de cores, fonte do editor, ligaduras e quebra de linha.
 
 ## Requisitos
 
@@ -66,6 +71,7 @@ Abra **Ferramentas → Opções → Ambiente → HDTemas**. A página está em p
 |---|---|---|
 | **Tema** | Alterna entre Dark e Light | Parte na hora, o restante ao reiniciar a IDE |
 | **Ligaduras no editor** | Liga ou desliga as ligaduras | Depois de reconstruir e reiniciar a IDE |
+| **Quebrar linhas na margem direita do editor** | Liga ou desliga a quebra visual de linha | Na hora |
 | **Restaurar padroes da IDE** | Desfaz as mudanças do HDThema | Ao reiniciar a IDE. Com ligaduras ligadas, também é preciso reconstruí-la |
 
 ### Sobre as ligaduras
@@ -100,7 +106,7 @@ O código segue o padrão MVC:
 |---|---|
 | `src/HDThemaReg.pas` | Registro na IDE e aplicação do tema na abertura |
 | `src/Model` | Paletas, opções salvas, esquema do editor, fontes e ligaduras |
-| `src/View` | Página de opções, acabamento dos controles e estilo das dicas |
+| `src/View` | Página de opções, acabamento dos controles, estilo das dicas e quebra de linha |
 | `src/Controller` | Aplicação do tema e reconstrução da IDE |
 | `font` | Fontes JetBrains Mono |
 
@@ -111,6 +117,6 @@ O código segue o padrão MVC:
 
 ## Licença
 
-O código do HDThema está sob a [licença MIT](LICENSE). As fontes da pasta `font` têm licença própria, a [SIL Open Font License 1.1](font/OFL.txt).
+O código do HDThema está sob a [licença MIT](LICENSE). As fontes da pasta `font` têm licença própria, a [SIL Open Font License 1.1](font/OFL.txt). A unit `src/View/HDThemaLineWrap.pas` é adaptada do SynEdit e segue a licença dele: MPL 1.1 ou GPL 2.
 
 As versões antigas de `src/Model/HDThemaOptions.pas`, no histórico do Git, foram adaptadas do MetaDarkStyle e seguem a licença dele. O arquivo foi reescrito depois.

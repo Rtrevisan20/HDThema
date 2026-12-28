@@ -39,9 +39,14 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 - A checkbox turns ligatures on or off. They show sequences such as `=>`, `<>` and `->` as a single symbol.
 - The plugin offers to rebuild the IDE and to restart it when the build finishes.
 
+### Line wrap
+
+- A checkbox wraps long lines at the editor's right margin, or at the window width if that is narrower.
+- The wrap is only visual: the file does not change and line numbers still refer to the real lines.
+
 ### Restore defaults
 
-- One button undoes the HDThema changes: theme, color scheme, editor font and ligatures.
+- One button undoes the HDThema changes: theme, color scheme, editor font, ligatures and line wrap.
 
 ## Requirements
 
@@ -66,6 +71,7 @@ Open **Tools → Options → Environment → HDTemas**. The page itself is in Po
 |---|---|---|
 | **Tema** (Theme) | Switches between Dark and Light | Partly right away, the rest after restarting the IDE |
 | **Ligaduras no editor** (Editor ligatures) | Turns ligatures on or off | After rebuilding and restarting the IDE |
+| **Quebrar linhas na margem direita do editor** (Wrap lines at the right margin) | Turns visual line wrap on or off | Right away |
 | **Restaurar padroes da IDE** (Restore IDE defaults) | Undoes the HDThema changes | After restarting the IDE. If ligatures are on, it must also be rebuilt |
 
 ### About ligatures
@@ -100,7 +106,7 @@ The code follows the MVC pattern:
 |---|---|
 | `src/HDThemaReg.pas` | IDE registration and applying the theme at startup |
 | `src/Model` | Palettes, saved options, editor scheme, fonts and ligatures |
-| `src/View` | Options page, control finishing and hint style |
+| `src/View` | Options page, control finishing, hint style and line wrap |
 | `src/Controller` | Applying the theme and rebuilding the IDE |
 | `font` | JetBrains Mono fonts |
 
@@ -111,6 +117,6 @@ The code follows the MVC pattern:
 
 ## License
 
-The HDThema code is under the [MIT license](LICENSE). The fonts in the `font` folder have their own license, the [SIL Open Font License 1.1](font/OFL.txt).
+The HDThema code is under the [MIT license](LICENSE). The fonts in the `font` folder have their own license, the [SIL Open Font License 1.1](font/OFL.txt). The `src/View/HDThemaLineWrap.pas` unit is adapted from SynEdit and keeps its license: MPL 1.1 or GPL 2.
 
 Older versions of `src/Model/HDThemaOptions.pas`, in the Git history, were adapted from MetaDarkStyle and remain under its license. The file has since been rewritten.

@@ -9,7 +9,7 @@ uses
   IDECommands, IDEDialogs, LazIDEIntf,
   SynEdit, SynGutter, SynGutterLineOverview,
   HDThemaModel, HDThemaDarkColors, HDThemaOptions, HDThemaEditorScheme,
-  HDThemaFonts, HDThemaControls, uMetaDarkStyle, uDarkStyleParams;
+  HDThemaFonts, HDThemaControls, HDThemaLineWrap, uMetaDarkStyle, uDarkStyleParams;
 
 type
   THDThemaController = class
@@ -22,11 +22,13 @@ type
     FRebuildPending: Boolean;   // solicitada, aguardando os diálogos fecharem
     FRebuildInProgress: Boolean; // rebuild já disparado
     FRebuildSuccess: Boolean;   // resultado do último rebuild
+    FLineWrapFailed: Boolean;   // não tenta de novo nesta sessão
     procedure ApplyThemeToIDE(APalette: TColorPalette);
     procedure PaintControl(AControl: TControl; const APalette: TColorPalette);
     procedure FixBlueControls(AControl: TControl);
     procedure ApplyEditorFontLive;
     procedure ApplyRightGutterColorsLive;
+    procedure ApplyLineWrapLive;
     function HasVisibleModalForm: Boolean;
     procedure DoStartIDERebuild(AData: PtrInt);
     procedure DoShowRebuildResult(AData: PtrInt);
@@ -272,6 +274,9 @@ begin
   // Faixa de visão geral, ao lado da barra de rolagem do editor
   ApplyRightGutterColorsLive;
 
+  // Quebra visual de linha na margem direita
+  ApplyLineWrapLive;
+
   // O hover dos "link labels" da IDE restaura o clBlue via MouseLeave;
   // este scanner traz de volta a cor de link do tema (apenas no Dark).
   if FModel.CurrentTheme = ttDark then
@@ -341,6 +346,37 @@ begin
   end;
 end;
 
+procedure THDThemaController.ApplyLineWrapLive;
+var
+  I: Integer;
+  Ed: TSourceEditorInterface;
+  Syn: TSynEdit;
+begin
+  if FLineWrapFailed or (HDThemaOpt = nil) or (SourceEditorManagerIntf = nil) then
+    Exit;
+  try
+    for I := 0 to SourceEditorManagerIntf.SourceEditorCount - 1 do
+    begin
+      Ed := SourceEditorManagerIntf.SourceEditors[I];
+      if (Ed = nil) or not (Ed.EditorControl is TSynEdit) then
+        Continue;
+      Syn := TSynEdit(Ed.EditorControl);
+      // Acompanha a margem das opções da IDE. Desligada, continua no editor sem
+      // quebrar nada: removê-la de um editor aberto causa falha no SynEdit.
+      if HDThemaOpt.LineWrapEnabled then
+        SetHDThemaLineWrap(Syn, Syn.RightEdge)
+      else
+        SetHDThemaLineWrap(Syn, 0);
+    end;
+  except
+    on E: Exception do
+    begin
+      FLineWrapFailed := True;
+      HDLog('Quebra de linha: ERRO - ' + E.ClassName + ': ' + E.Message);
+    end;
+  end;
+end;
+
 procedure THDThemaController.FixBlueControls(AControl: TControl);
 var
   I: Integer;
@@ -389,6 +425,7 @@ begin
     HDThemaOpt.ThemeMode := ttLight;
     HDThemaOpt.FallbackEditorScheme := 'Default';
     HDThemaOpt.EditorFontEnabled := False;
+    HDThemaOpt.LineWrapEnabled := False;
     HDThemaOpt.Save;
   end;
   // Repinta agora (feedback imediato); o resto aplica ao reiniciar
