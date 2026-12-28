@@ -41,7 +41,7 @@ In the Messages window and the Object Inspector, only colors still set to the ID
 
 ### Minimap
 
-- Shows a miniature of the file to the right of the editor, with syntax colors and the visible part marked. Click or drag to navigate. Off by default.
+- Shows a miniature of the file to the right of the editor, with syntax colors and the visible part marked. Click or drag to navigate. The width is adjustable. Off by default.
 - It also shows modified lines, bookmarks and breakpoints. When the file does not fit, the right edge shows those marks for the whole file.
 - While it is on, the IDE's overview strip next to the scroll bar is hidden.
 
@@ -91,7 +91,7 @@ Open **Tools → Options → Environment → HDTemas**. The page itself is in Po
 | **Tema** (Theme) | Switches between Dark and Light | Partly right away, the rest after restarting the IDE |
 | **Usar esta fonte no editor** (Use this font in the editor) | Sets the editor font and size | Right away |
 | **Cursor** and **Espessura** (Caret and width) | Change the caret shape and width | Right away |
-| **Mostrar o minimapa a direita do editor** (Show the minimap to the right of the editor) | Turns the minimap on or off | Right away |
+| **Mostrar o minimapa a direita do editor** (Show the minimap to the right of the editor) | Turns the minimap on or off. **Largura** (Width) goes from 60 to 300 pixels | Right away |
 | **Ligaduras no editor** (Editor ligatures) | Turns ligatures on or off | After rebuilding and restarting the IDE |
 | **Quebrar linhas na margem direita do editor** (Wrap lines at the right margin) | Turns visual line wrap on or off | Right away |
 | **Usar esta fonte em Mensagens e no Inspetor de Objetos** (Use this font in Messages and the Object Inspector) | Sets the font and size of those panels | Right away |

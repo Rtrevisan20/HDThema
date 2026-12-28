@@ -121,9 +121,25 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
       Left = 12
       Height = 19
       Top = 122
-      Width = 436
+      Width = 300
       Caption = 'Mostrar o minimapa a direita do editor'
+      OnChange = UpdateEnabled
       TabOrder = 6
+    end
+    object lblLarguraMinimapa: TLabel
+      Left = 320
+      Height = 15
+      Top = 124
+      Width = 60
+      Caption = 'Largura:'
+      ParentColor = False
+    end
+    object spnLarguraMinimapa: TSpinEdit
+      Left = 392
+      Height = 23
+      Top = 120
+      Width = 56
+      TabOrder = 7
     end
     object chkLigaturas: TCheckBox
       Left = 12
@@ -131,7 +147,7 @@ object HDThemaOptionsFrame: THDThemaOptionsFrame
       Top = 148
       Width = 436
       Caption = 'Ligaduras no editor (fontes com ligaduras, ex.: JetBrains Mono)'
-      TabOrder = 7
+      TabOrder = 8
     end
     object lblLigaduras: TLabel
       Left = 32

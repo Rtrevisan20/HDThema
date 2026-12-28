@@ -17,6 +17,8 @@ const
   HDThemaMaxFontSize = 40;
   HDThemaMinCaretWidth = 1;
   HDThemaMaxCaretWidth = 8;
+  HDThemaMinMinimapWidth = 60;
+  HDThemaMaxMinimapWidth = 300;
 
 type
   THDThemaCaretShape = (csLine, csBlock, csHalfBlock, csUnderline);
@@ -42,6 +44,7 @@ type
     LineWrapEnabled: Boolean;
     // Minimapa do arquivo à direita do editor
     MinimapEnabled: Boolean;
+    MinimapWidth: Integer; // em pixels a 96 DPI
     constructor Create;
     // Volta as personalizações (fontes, cursor, quebra de linha e minimapa) ao padrão da IDE
     procedure ResetCustomization;
@@ -65,6 +68,7 @@ const
   FontKey = 'EditorFont/Enabled';
   WrapKey = 'LineWrap/Enabled';
   MinimapKey = 'Minimap/Enabled';
+  MinimapWidthKey = 'Minimap/Width';
   FontNameKey = 'EditorFont/Name';
   FontSizeKey = 'EditorFont/Size';
   CaretShapeKey = 'Caret/Shape';
@@ -79,6 +83,7 @@ const
   DefaultPanelFontName = 'Segoe UI';
   DefaultPanelFontSize = 10;
   DefaultCaretWidth = 2;
+  DefaultMinimapWidth = 110;
   // Texto gravado no arquivo para o tema Light; qualquer outro valor é Dark
   LightValue = 'Light';
   DarkValue = 'Dark';
@@ -102,6 +107,7 @@ begin
   PanelFontSize := DefaultPanelFontSize;
   LineWrapEnabled := False;
   MinimapEnabled := False;
+  MinimapWidth := DefaultMinimapWidth;
 end;
 
 function TextToCaretShape(const AText: String): THDThemaCaretShape;
@@ -128,6 +134,8 @@ begin
       EditorFontEnabled := Storage.GetValue(FontKey, True);
       LineWrapEnabled := Storage.GetValue(WrapKey, False);
       MinimapEnabled := Storage.GetValue(MinimapKey, False);
+      MinimapWidth := EnsureRange(Storage.GetValue(MinimapWidthKey, DefaultMinimapWidth),
+        HDThemaMinMinimapWidth, HDThemaMaxMinimapWidth);
       EditorFontName := Storage.GetValue(FontNameKey, DefaultFontName);
       EditorFontSize := EnsureRange(Storage.GetValue(FontSizeKey, DefaultFontSize),
         HDThemaMinFontSize, HDThemaMaxFontSize);
@@ -163,6 +171,7 @@ begin
       Storage.SetValue(FontKey, EditorFontEnabled);
       Storage.SetValue(WrapKey, LineWrapEnabled);
       Storage.SetValue(MinimapKey, MinimapEnabled);
+      Storage.SetValue(MinimapWidthKey, MinimapWidth);
       Storage.SetValue(FontNameKey, EditorFontName);
       Storage.SetValue(FontSizeKey, EditorFontSize);
       Storage.SetValue(CaretShapeKey, CaretShapeValues[CaretShape]);

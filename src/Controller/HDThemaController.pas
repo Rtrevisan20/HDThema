@@ -436,7 +436,8 @@ begin
     begin
       Ed := SourceEditorManagerIntf.SourceEditors[I];
       if (Ed <> nil) and (Ed.EditorControl is TSynEdit) then
-        SetHDThemaMinimap(TSynEdit(Ed.EditorControl), HDThemaOpt.MinimapEnabled);
+        SetHDThemaMinimap(TSynEdit(Ed.EditorControl), HDThemaOpt.MinimapEnabled,
+          HDThemaOpt.MinimapWidth);
     end;
   except
     on E: Exception do

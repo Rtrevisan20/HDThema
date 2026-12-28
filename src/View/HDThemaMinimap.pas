@@ -59,6 +59,7 @@ type
     procedure DrawText(const AText: String; AColor: TColor; AY: Integer; var AColumn: Integer);
   protected
     procedure Paint; override;
+    procedure Resize; override;
     procedure EraseBackground(DC: HDC); override;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
@@ -72,8 +73,8 @@ type
     procedure Sync;
   end;
 
-{ Pode ser chamado a cada idle: só age quando algo mudou }
-procedure SetHDThemaMinimap(AEditor: TSynEdit; AEnabled: Boolean);
+{ Pode ser chamado a cada idle: só age quando algo mudou. AWidth é em pixels a 96 DPI. }
+procedure SetHDThemaMinimap(AEditor: TSynEdit; AEnabled: Boolean; AWidth: Integer);
 
 implementation
 
@@ -87,7 +88,7 @@ type
   end;
 
 const
-  MapWidth = 110;    // a 96 DPI
+  // Medidas a 96 DPI
   MapRowHeight = 3;  // a última linha de pixels de cada fileira fica vazia
   MapBarWidth = 3;   // linhas modificadas, à esquerda
   MapRulerWidth = 6; // marcas do arquivo inteiro, à direita
@@ -104,7 +105,7 @@ begin
   Result := nil;
 end;
 
-procedure SetHDThemaMinimap(AEditor: TSynEdit; AEnabled: Boolean);
+procedure SetHDThemaMinimap(AEditor: TSynEdit; AEnabled: Boolean; AWidth: Integer);
 var
   Map: THDThemaMinimap;
 begin
@@ -116,6 +117,7 @@ begin
   end;
   if Map = nil then
     Map := THDThemaMinimap.Create(AEditor);
+  Map.Width := Map.Scale96ToFont(AWidth);
   Map.Sync;
 end;
 
@@ -160,7 +162,6 @@ begin
   FBuffer := TBitmap.Create;
   ControlStyle := ControlStyle + [csOpaque];
   TabStop := False;
-  Width := Scale96ToFont(MapWidth);
   Align := alRight;
   FEditor.RegisterStatusChangedHandler(@EditorStatusChanged,
     [scTopLine, scLinesInWindow, scModified]);
@@ -369,6 +370,12 @@ begin
   if (Hidden <= 0) or (LastTop <= 1) then
     Exit(1);
   Result := 1 + EnsureRange(Round(Hidden * ((FEditor.TopLine - 1) / (LastTop - 1))), 0, Hidden);
+end;
+
+procedure THDThemaMinimap.Resize;
+begin
+  inherited Resize;
+  Invalidate; // o Windows só manda pintar a parte nova
 end;
 
 procedure THDThemaMinimap.EraseBackground(DC: HDC);

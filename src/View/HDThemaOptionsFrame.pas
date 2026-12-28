@@ -48,6 +48,8 @@ type
     chkLigaturas: TCheckBox;
     chkQuebraLinha: TCheckBox;
     chkMinimapa: TCheckBox;
+    lblLarguraMinimapa: TLabel;
+    spnLarguraMinimapa: TSpinEdit;
     grpPaineis: TGroupBox;
     chkFontePaineis: TCheckBox;
     cmbFontePaineis: TComboBox;
@@ -91,6 +93,8 @@ begin
   spnFontePaineis.MaxValue := HDThemaMaxFontSize;
   spnEspessura.MinValue := HDThemaMinCaretWidth;
   spnEspessura.MaxValue := HDThemaMaxCaretWidth;
+  spnLarguraMinimapa.MinValue := HDThemaMinMinimapWidth;
+  spnLarguraMinimapa.MaxValue := HDThemaMaxMinimapWidth;
 end;
 
 procedure THDThemaOptionsFrame.UpdateEnabled(Sender: TObject);
@@ -99,8 +103,9 @@ begin
   spnFonteEditor.Enabled := chkFonteEditor.Checked;
   cmbFontePaineis.Enabled := chkFontePaineis.Checked;
   spnFontePaineis.Enabled := chkFontePaineis.Checked;
-  lblEspessura.Enabled := cmbCursor.ItemIndex = Ord(csLine);
-  spnEspessura.Enabled := lblEspessura.Enabled;
+  // Só os campos: um texto desabilitado fica ilegível no tema Dark
+  spnEspessura.Enabled := cmbCursor.ItemIndex = Ord(csLine);
+  spnLarguraMinimapa.Enabled := chkMinimapa.Checked;
 end;
 
 procedure THDThemaOptionsFrame.ShowCustomization;
@@ -112,6 +117,7 @@ begin
   spnEspessura.Value := HDThemaOpt.CaretWidth;
   chkQuebraLinha.Checked := HDThemaOpt.LineWrapEnabled;
   chkMinimapa.Checked := HDThemaOpt.MinimapEnabled;
+  spnLarguraMinimapa.Value := HDThemaOpt.MinimapWidth;
   chkFontePaineis.Checked := HDThemaOpt.PanelFontEnabled;
   cmbFontePaineis.Text := HDThemaOpt.PanelFontName;
   spnFontePaineis.Value := HDThemaOpt.PanelFontSize;
@@ -133,6 +139,7 @@ begin
   // Aplicadas pelo Controller nas janelas abertas, sem reiniciar a IDE
   HDThemaOpt.LineWrapEnabled := chkQuebraLinha.Checked;
   HDThemaOpt.MinimapEnabled := chkMinimapa.Checked;
+  HDThemaOpt.MinimapWidth := spnLarguraMinimapa.Value;
   HDThemaOpt.EditorFontEnabled := chkFonteEditor.Checked;
   if Trim(cmbFonteEditor.Text) <> '' then
     HDThemaOpt.EditorFontName := Trim(cmbFonteEditor.Text);

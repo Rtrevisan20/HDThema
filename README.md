@@ -41,7 +41,7 @@ Na janela Mensagens e no Inspetor de Objetos, só mudam as cores que ainda estã
 
 ### Minimapa
 
-- Mostra o arquivo em miniatura à direita do editor, com as cores do destaque de sintaxe e o trecho visível marcado. Clique ou arraste para navegar. Vem desligado.
+- Mostra o arquivo em miniatura à direita do editor, com as cores do destaque de sintaxe e o trecho visível marcado. Clique ou arraste para navegar. A largura é ajustável. Vem desligado.
 - Mostra também as linhas modificadas, os marcadores e os pontos de parada. Em arquivos que não cabem inteiros, a borda direita mostra essas marcas do arquivo todo.
 - Com ele ligado, a faixa de visão geral da IDE, ao lado da barra de rolagem, fica escondida.
 
@@ -91,7 +91,7 @@ Abra **Ferramentas → Opções → Ambiente → HDTemas**. A página está em p
 | **Tema** | Alterna entre Dark e Light | Parte na hora, o restante ao reiniciar a IDE |
 | **Usar esta fonte no editor** | Escolhe a fonte e o tamanho do editor | Na hora |
 | **Cursor** e **Espessura** | Mudam o formato e a espessura do cursor | Na hora |
-| **Mostrar o minimapa a direita do editor** | Liga ou desliga o minimapa | Na hora |
+| **Mostrar o minimapa a direita do editor** | Liga ou desliga o minimapa. **Largura** vai de 60 a 300 pixels | Na hora |
 | **Ligaduras no editor** | Liga ou desliga as ligaduras | Depois de reconstruir e reiniciar a IDE |
 | **Quebrar linhas na margem direita do editor** | Liga ou desliga a quebra visual de linha | Na hora |
 | **Usar esta fonte em Mensagens e no Inspetor de Objetos** | Escolhe a fonte e o tamanho desses painéis | Na hora |
