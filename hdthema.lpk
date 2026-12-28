@@ -17,7 +17,7 @@
         </CompilerMessages>
       </Other>
     </CompilerOptions>
-    <Version Minor="3"/>
+    <Version Minor="4"/>
     <Files>
       <Item>
         <Filename Value="src\HDThemaReg.pas"/>
